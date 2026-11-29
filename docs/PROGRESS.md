@@ -10,7 +10,7 @@ All seven phases are built and verified locally. Nothing has been pushed; there 
 | 4 Python EDA | done | 03_eda_analysis exit 0; 21 charts in reports/figures |
 | 5 Power BI and Excel | done | reconcile with DAX replica 82 of 82; `scripts/verify_excel.py` 51 status cells OK |
 | 6 Insights | done | `scripts/check_numbers.py` 0 untraced numbers |
-| 7 README and polish | done | clean clone: `bash scripts/reproduce.sh` ended ALL STEPS PASSED and outputs were byte-identical |
+| 7 README and polish | done | clean clone at commit 2c68a94: `bash scripts/reproduce.sh` ended ALL STEPS PASSED, README and reports byte-identical to the main repo |
 
 ## Left / next
 
