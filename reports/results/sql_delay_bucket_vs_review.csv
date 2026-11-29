@@ -1,0 +1,7 @@
+delay_bucket,reviewed_orders,avg_score,low_score_pct
+1: 10+ days early,61523,4.323,8.89
+2: 1-9 days early,26640,4.226,9.99
+3: on the day,1280,4.034,12.42
+4: 1-3 days late,1852,3.291,32.13
+5: 4-7 days late,1748,2.103,67.68
+6: 8+ days late,2781,1.696,79.29

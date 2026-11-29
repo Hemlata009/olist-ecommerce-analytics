@@ -1,0 +1,5 @@
+variance_class,orders,total_variance
+matches price+freight,98362,-0.67
+paid more than price+freight,264,3070.14
+paid less than price+freight,39,-199.08
+no payment,1,0.0

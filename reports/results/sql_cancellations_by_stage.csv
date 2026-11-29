@@ -1,0 +1,4 @@
+stage,canceled_orders,lost_item_value
+"approved, not handed to carrier",409,87731.33
+never approved,141,0.0
+handed to carrier,75,7503.94
