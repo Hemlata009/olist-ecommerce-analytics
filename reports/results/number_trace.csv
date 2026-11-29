@@ -25,6 +25,8 @@ R$ 0.99 M,eda_summary.json:peak_revenue
 -0.638,eda_c2_delay_vs_score.json:rank_biserial_effect
 18.1%,eda_c2_delay_vs_score.json:prob_late_score_higher_than_on_time
 6.8%,eda_summary.json:late_rate
+6.7%,eda_c2_delay_vs_score.json:late_share_of_timed_reviews
+32.5%,eda_c2_delay_vs_score.json:late_share_of_low_scores
 10.6,eda_summary.json:avg_delay_days
 21%,eda_delay_buckets.csv
 21.4%,eda_summary.json:late_state_worst_rate
@@ -131,7 +133,8 @@ R$ 13.22 M,eda_summary.json:revenue
 0.9%,eda_summary.json:mom_2018_median
 2.27,eda_c2_delay_vs_score.json:late_mean_score
 4.29,eda_c2_delay_vs_score.json:on_time_mean_score
-6.8%,eda_summary.json:late_rate
+6.7%,eda_c2_delay_vs_score.json:late_share_of_timed_reviews
+32.5%,eda_c2_delay_vs_score.json:late_share_of_low_scores
 AL,eda_summary.json:late_state_worst
 21.4%,eda_summary.json:late_state_worst_rate
 4.5%,eda_late_by_state.csv

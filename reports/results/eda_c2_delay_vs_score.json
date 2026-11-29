@@ -16,6 +16,10 @@
   "rank_biserial_effect": -0.6379916974646743,
   "prob_late_score_higher_than_on_time": 0.18100415126766284,
   "mean_score_gap_on_time_minus_late": 2.0198955371964127,
+  "low_score_reviews_timed": 12272,
+  "low_score_reviews_from_late": 3983,
+  "late_share_of_low_scores": 0.3245599739243807,
+  "late_share_of_timed_reviews": 0.06659083319418935,
   "gap_bootstrap_ci_low": 1.9821518722350722,
   "gap_bootstrap_ci_high": 2.060922606284176,
   "note": "Association only: late deliveries also differ in category, seller, region and order size."

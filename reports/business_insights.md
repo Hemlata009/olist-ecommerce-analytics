@@ -17,7 +17,7 @@ Marketplace operations and customer experience on the Olist dataset (purchases f
 - **Statistics:** Spearman rho between days versus estimate and score is -0.176 and between delivery days and score -0.235 (p below 1e-300 for both, n = 95,824). Mann-Whitney late vs on-time has a rank-biserial effect of -0.638; the probability that a random late order scores higher than a random on-time order is 18.1%.
 - **Caveat:** this is association, not causation. Late orders also differ by region, seller and category, and a review may reflect the product rather than the courier.
 - **Supporting KPI:** K10, K11, K13 (C2).
-- **Why it matters:** only 6.8% of timed deliveries are late, but they score far lower, so lateness is the most visible lever on satisfaction.
+- **Why it matters:** only 6.8% of timed deliveries are late (6.7% of reviewed timed deliveries) yet they account for 32.5% of the 1 and 2 star reviews among those orders (association), so late delivery is a concentrated and visible place to look for satisfaction gains.
 - **Action:** target the long-late tail first (late orders average 10.6 days late, 21% of late orders are 15 or more days late), and proactively message customers whose order will miss the estimate.
 - **Metric to monitor:** K10 late rate and K13 average score split by on-time and late (Power BI page 3).
 - **Source:** reports/results/eda_c2_delay_vs_score.json, sql_delay_bucket_vs_review.csv, eda_delay_buckets.csv.

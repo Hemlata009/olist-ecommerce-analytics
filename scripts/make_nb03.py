@@ -151,7 +151,9 @@ diffs = [boot.choice(on_s.values, len(on_s)).mean() - boot.choice(late_s.values,
 c2 = {"n": len(r), "spearman_days_vs_estimate_rho": rho_d, "spearman_days_vs_estimate_p": p_d, "spearman_delivery_days_rho": rho_t, "spearman_delivery_days_p": p_t,
       "late_n": len(late_s), "on_time_n": len(on_s), "late_mean_score": late_s.mean(), "on_time_mean_score": on_s.mean(), "late_median_score": late_s.median(), "on_time_median_score": on_s.median(),
       "mannwhitney_U": u, "mannwhitney_p": p_u, "p_note": "p-values of 0.0 underflow float precision, read as p < 1e-300", "rank_biserial_effect": rbc, "prob_late_score_higher_than_on_time": cles,
-      "mean_score_gap_on_time_minus_late": on_s.mean() - late_s.mean(), "gap_bootstrap_ci_low": float(np.percentile(diffs, 2.5)), "gap_bootstrap_ci_high": float(np.percentile(diffs, 97.5)),
+      "mean_score_gap_on_time_minus_late": on_s.mean() - late_s.mean(),
+      "low_score_reviews_timed": int((r.review_score <= 2).sum()), "low_score_reviews_from_late": int((late_s <= 2).sum()),
+      "late_share_of_low_scores": float((late_s <= 2).sum() / (r.review_score <= 2).sum()), "late_share_of_timed_reviews": len(late_s) / len(r), "gap_bootstrap_ci_low": float(np.percentile(diffs, 2.5)), "gap_bootstrap_ci_high": float(np.percentile(diffs, 97.5)),
       "note": "Association only: late deliveries also differ in category, seller, region and order size."}
 save_json(c2, "eda_c2_delay_vs_score")
 buckets = pd.read_csv(RES / "sql_delay_bucket_vs_review.csv"); put(buckets, "delay_bucket_vs_review")

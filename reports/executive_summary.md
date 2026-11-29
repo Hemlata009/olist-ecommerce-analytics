@@ -1,6 +1,6 @@
 # Executive summary
 
-**Marketplace operations and customer experience, Olist dataset.** Revenue is healthy and diversified across sellers, but growth has flattened, customers rarely return, and late deliveries drive most of the unhappiness we can see.
+**Marketplace operations and customer experience, Olist dataset.** Revenue is healthy and diversified across sellers, but growth has flattened, customers rarely return, and late deliveries are strongly associated with low reviews.
 
 ## Headline numbers
 
@@ -18,7 +18,7 @@
 ## What to know
 
 1. **Growth has plateaued.** Jan-Aug 2018 revenue is 141% above the same months of 2017, yet median monthly growth in 2018 is 0.9%.
-2. **Late delivery tracks low reviews.** Late orders average 2.27 stars versus 4.29 for on-time orders (association, not proof of cause). Only 6.8% of orders are late, so the fix is narrow.
+2. **Late delivery tracks low reviews.** Late orders average 2.27 stars versus 4.29 for on-time orders (association, not proof of cause). Late orders are 6.7% of reviewed timed deliveries but 32.5% of the 1 and 2 star reviews among them, so the problem is narrow.
 3. **Lateness is regional.** AL is late 21.4% of the time against 4.5% in SP.
 4. **Demand is concentrated, supply is not.** Three states are 63.4% of revenue; the top 10 sellers are 13.3%.
 5. **Customers rarely return.** 3.0% repeat; the At-Risk High-Value segment (20,725 customers) holds 42.0% of revenue.

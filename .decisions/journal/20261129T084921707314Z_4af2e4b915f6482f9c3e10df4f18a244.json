@@ -1,0 +1,31 @@
+{
+  "action": "link",
+  "actor": {
+    "id": "claude-code",
+    "kind": "agent",
+    "name": null,
+    "on_behalf_of": "divyam@campx.in"
+  },
+  "changes": [
+    {
+      "after_revision": null,
+      "after_status": null,
+      "before_revision": null,
+      "before_status": null,
+      "change": "created",
+      "kind": "edge",
+      "record_id": "edge_30d8c9a24d7885f33ddad637e567c4ac"
+    }
+  ],
+  "decision_ids": [
+    "dec_868b8a7c5cfb4b3c987643aa6a1e4135",
+    "dec_aee6f179a64d45a697d8cd1165c015c2"
+  ],
+  "edge_ids": [
+    "edge_30d8c9a24d7885f33ddad637e567c4ac"
+  ],
+  "event_id": "evt_4af2e4b915f6482f9c3e10df4f18a244",
+  "note": "",
+  "schema_version": "1.0",
+  "timestamp": "2026-11-29T08:49:21.707314Z"
+}

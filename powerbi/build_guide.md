@@ -12,9 +12,18 @@ Canvas 1280 x 720 (16:9). Import `theme_light.json`, then build a dark variant b
 | Legends | On every multi-series chart; off on single-series charts |
 | Light and dark | Same layout under both theme files; check contrast of data labels |
 | Titles | State the measure and the filter, e.g. "Monthly revenue (BRL, delivered orders)" |
-| Slicers (all pages) | dim_date[year_month] (range), dim_customer[customer_state], dim_product[product_category_english]; sync across pages |
+| Slicers (pages 1 to 3) | dim_date[year_month] (range) and dim_customer[customer_state], synced across pages. No category slicer: dim_product only filters fact_order_items, so under it K1 would shrink while K2 and K3 stay at all delivered orders (wrong K3) and K8 to K15 would ignore it. Category analysis uses the category bar visuals (page 1 visual 4, page 3 visual 9), which use item-grain or TREATAS measures. |
 
 K4 and all rate measures only make sense at the grain shown; leave K4 on month axes. Format: revenue "R$ #,0", rates 0.0%, days 0.0.
+
+## Slicer scope
+
+| Visual group | Date slicer | State slicer | Note |
+|---|---|---|---|
+| Everything built on fact_orders, fact_order_items, fact_reviews | Applies | Applies | Filters flow dim_date and dim_customer to orders, then to items and reviews |
+| Seller grain visuals (Seller measures) | Applies | Applies | Seller order ids are pushed back onto fact_orders with TREATAS |
+| RFM visuals (rfm_customer: page 3 visuals 5 and 6) | Ignored | Ignored | rfm_customer is the one side to dim_customer, so filters do not flow up to it; use Edit Interactions to switch both slicers off for these two visuals and say so in their titles |
+| New vs repeat by month (helper table) | Ignored | Ignored | Static table from the SQL result |
 
 ## Page 1: Executive Overview
 

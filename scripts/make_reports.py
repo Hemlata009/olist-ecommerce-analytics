@@ -129,7 +129,7 @@ f2 = f"""## 2. Late delivery is strongly associated with unhappy customers
 - **Statistics:** Spearman rho between days versus estimate and score is {d3(C2['spearman_days_vs_estimate_rho'], 'eda_c2_delay_vs_score.json:spearman_days_vs_estimate_rho')} and between delivery days and score {d3(C2['spearman_delivery_days_rho'], 'eda_c2_delay_vs_score.json:spearman_delivery_days_rho')} (p below 1e-300 for both, n = {n0(C2['n'], 'eda_c2_delay_vs_score.json:n')}). Mann-Whitney late vs on-time has a rank-biserial effect of {d3(C2['rank_biserial_effect'], 'eda_c2_delay_vs_score.json:rank_biserial_effect')}; the probability that a random late order scores higher than a random on-time order is {pc(C2['prob_late_score_higher_than_on_time'], 'eda_c2_delay_vs_score.json:prob_late_score_higher_than_on_time')}.
 - **Caveat:** this is association, not causation. Late orders also differ by region, seller and category, and a review may reflect the product rather than the courier.
 - **Supporting KPI:** K10, K11, K13 (C2).
-- **Why it matters:** only {pc(E['late_rate'], sE + ':late_rate')} of timed deliveries are late, but they score far lower, so lateness is the most visible lever on satisfaction.
+- **Why it matters:** only {pc(E['late_rate'], sE + ':late_rate')} of timed deliveries are late ({pc(C2['late_share_of_timed_reviews'], 'eda_c2_delay_vs_score.json:late_share_of_timed_reviews')} of reviewed timed deliveries) yet they account for {pc(C2['late_share_of_low_scores'], 'eda_c2_delay_vs_score.json:late_share_of_low_scores')} of the 1 and 2 star reviews among those orders (association), so late delivery is a concentrated and visible place to look for satisfaction gains.
 - **Action:** target the long-late tail first (late orders average {d1(E['avg_delay_days'], sE + ':avg_delay_days')} days late, {pc(C("eda_delay_buckets").set_index('delay_bucket').share_of_late['15+ days'], 'eda_delay_buckets.csv', 0)} of late orders are 15 or more days late), and proactively message customers whose order will miss the estimate.
 - **Metric to monitor:** K10 late rate and K13 average score split by on-time and late (Power BI page 3).
 - **Source:** reports/results/eda_c2_delay_vs_score.json, sql_delay_bucket_vs_review.csv, eda_delay_buckets.csv."""
@@ -240,7 +240,7 @@ Ordered by expected impact. Each links to a finding in business_insights.md and 
 # ---------- executive_summary.md ----------
 exe = f"""# Executive summary
 
-**Marketplace operations and customer experience, Olist dataset.** Revenue is healthy and diversified across sellers, but growth has flattened, customers rarely return, and late deliveries drive most of the unhappiness we can see.
+**Marketplace operations and customer experience, Olist dataset.** Revenue is healthy and diversified across sellers, but growth has flattened, customers rarely return, and late deliveries are strongly associated with low reviews.
 
 ## Headline numbers
 
@@ -258,7 +258,7 @@ exe = f"""# Executive summary
 ## What to know
 
 1. **Growth has plateaued.** Jan-Aug 2018 revenue is {pc(E['yoy_jan_aug_growth'], sE + ':yoy_jan_aug_growth', 0)} above the same months of 2017, yet median monthly growth in 2018 is {pc(E['mom_2018_median'], sE + ':mom_2018_median')}.
-2. **Late delivery tracks low reviews.** Late orders average {d2(C2['late_mean_score'], 'eda_c2_delay_vs_score.json:late_mean_score')} stars versus {d2(C2['on_time_mean_score'], 'eda_c2_delay_vs_score.json:on_time_mean_score')} for on-time orders (association, not proof of cause). Only {pc(E['late_rate'], sE + ':late_rate')} of orders are late, so the fix is narrow.
+2. **Late delivery tracks low reviews.** Late orders average {d2(C2['late_mean_score'], 'eda_c2_delay_vs_score.json:late_mean_score')} stars versus {d2(C2['on_time_mean_score'], 'eda_c2_delay_vs_score.json:on_time_mean_score')} for on-time orders (association, not proof of cause). Late orders are {pc(C2['late_share_of_timed_reviews'], 'eda_c2_delay_vs_score.json:late_share_of_timed_reviews')} of reviewed timed deliveries but {pc(C2['late_share_of_low_scores'], 'eda_c2_delay_vs_score.json:late_share_of_low_scores')} of the 1 and 2 star reviews among them, so the problem is narrow.
 3. **Lateness is regional.** {S(E['late_state_worst'], sE + ':late_state_worst')} is late {pc(E['late_state_worst_rate'], sE + ':late_state_worst_rate')} of the time against {pc(st_late.late_rate['SP'], 'eda_late_by_state.csv')} in SP.
 4. **Demand is concentrated, supply is not.** Three states are {pc(E['top3_state_share'], sE + ':top3_state_share')} of revenue; the top 10 sellers are {pc(E['top10_seller_share'], sE + ':top10_seller_share')}.
 5. **Customers rarely return.** {pc(E['repeat_rate'], sE + ':repeat_rate')} repeat; the At-Risk High-Value segment ({n0(seg.customers['At-Risk High-Value'], 'eda_rfm_segments.csv')} customers) holds {pc(seg.revenue_share['At-Risk High-Value'], 'eda_rfm_segments.csv')} of revenue.
