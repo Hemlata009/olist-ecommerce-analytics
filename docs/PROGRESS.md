@@ -1,16 +1,34 @@
 # Progress
 
-| Phase | Status | Last gate |
+All seven phases are built and verified locally. Nothing has been pushed; there is no remote.
+
+| Phase | Status | Last gate (command and result) |
 |---|---|---|
-| 1 Exploration and docs | done | nbconvert 01_exploration exit 0 |
-| 2 Cleaning | done | nbconvert 02_cleaning exit 0; pytest tests 6 passed |
-| 3 PostgreSQL and SQL | done | reconcile.py --no-dax: 82/82 columns match; check_sql_headers.py: 54 queries ok |
-| 4 Python EDA | done | nbconvert 03_eda_analysis exit 0; 21 charts in reports/figures |
-| 5 Power BI and Excel | done | reconcile.py with DAX replica 82/82; verify_excel.py 51 status cells OK |
-| 6 Insights | done | make_reports.py then check_numbers.py: 0 untraced numbers |
-| 7 README and polish | in progress | clean-clone test pending |
+| 1 Exploration and docs | done | `jupyter nbconvert --execute notebooks/01_exploration.ipynb` exit 0 |
+| 2 Cleaning | done | 02_cleaning exit 0; `pytest tests` 13 passed |
+| 3 PostgreSQL and SQL | done | `scripts/reconcile.py` 82 of 82 columns match; `scripts/check_sql_headers.py` 54 queries ok |
+| 4 Python EDA | done | 03_eda_analysis exit 0; 21 charts in reports/figures |
+| 5 Power BI and Excel | done | reconcile with DAX replica 82 of 82; `scripts/verify_excel.py` 51 status cells OK |
+| 6 Insights | done | `scripts/check_numbers.py` 0 untraced numbers |
+| 7 README and polish | done | clean clone: `bash scripts/reproduce.sh` ended ALL STEPS PASSED and outputs were byte-identical |
+
+## Left / next
+
+Nothing blocks the build. The owner-only steps below remain.
 
 ## Owner-only steps
-- Power BI build from powerbi/ guides (not started)
-- Excel pivots (not started)
-- `decigraph confirm` (all agent decisions are unconfirmed)
+
+| Step | Where |
+|---|---|
+| Build the Power BI report (3 pages and the check page) and compare the check page with the expected values | powerbi/build_guide.md, powerbi/check_page_expected_values.csv |
+| Build the Excel pivots | excel/pivot_and_power_query_guide.md |
+| `decigraph confirm` on the agent-accepted and proposed decisions | `decigraph list` |
+
+## Not verified
+
+| Item | Why |
+|---|---|
+| DAX inside Power BI Desktop | Desktop is Windows-only; DAX logic is verified through scripts/dax_replica.py, not by the DAX engine |
+| Excel formulas in Microsoft Excel | Verified with a LibreOffice full recalculation only |
+| PBIP / TMDL | Not generated: cannot be opened or validated on macOS (see powerbi/model_and_relationships.md) |
+| Excel pivots | Need UI clicks |
