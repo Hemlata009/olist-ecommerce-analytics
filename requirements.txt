@@ -1,0 +1,13 @@
+pandas
+numpy
+scipy
+matplotlib
+seaborn
+jupyter
+nbconvert
+ipykernel
+sqlalchemy
+psycopg[binary]
+openpyxl
+xlsxwriter
+pyarrow

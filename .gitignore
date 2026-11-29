@@ -1,0 +1,9 @@
+data/raw/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+*.pbix
+~$*
+.env
+kaggle.json
