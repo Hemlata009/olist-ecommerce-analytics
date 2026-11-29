@@ -1,0 +1,47 @@
+measure,filter_context,expected_value
+K1 Revenue,none,13221498.11
+K2 Orders,none,96478.0
+K3 AOV,none,137.041586
+K7 Top10 Share,none,0.132723
+K8 Avg Delivery Days,none,12.558217
+K8 Median Delivery Days,none,10.217477
+Timed Orders,none,96470.0
+K9 On-Time Rate,none,0.932269
+K10 Late Rate,none,0.067731
+Late Orders,none,6534.0
+K11 Avg Delay Days,none,10.620141
+K12 Canceled Orders,none,625.0
+K12 Cancellation Rate,none,0.006285
+K13 Avg Review Score,none,4.086386
+K13 Reviews,none,98673.0
+K14 Low-Score Share,none,0.146889
+K15 Customers 1+,none,93358.0
+K15 Customers 2+,none,2801.0
+K15 Repeat Rate,none,0.030003
+K1 Revenue,customer_state = SP,5067633.16
+K6 Region Share,customer_state = SP,0.383287
+K10 Late Rate,customer_state = SP,0.044945
+K13 Avg Review Score,customer_state = SP,4.173298
+K1 Revenue,customer_state = RJ,1759651.13
+K6 Region Share,customer_state = RJ,0.13309
+K10 Late Rate,customer_state = RJ,0.121053
+K13 Avg Review Score,customer_state = RJ,3.877434
+K1 Revenue,customer_state = BA,493584.14
+K6 Region Share,customer_state = BA,0.037332
+K10 Late Rate,customer_state = BA,0.121622
+K13 Avg Review Score,customer_state = BA,3.861677
+K1 Revenue,year_month = 2017-11,987765.37
+K4 MoM Growth,year_month = 2017-11,0.523747
+K1 Revenue,year_month = 2018-05,977544.69
+K4 MoM Growth,year_month = 2018-05,0.00412
+K5 Category Share,product_category_english = health_beauty,0.093267
+K1 Revenue,seller_id = 4869f7a5dfa277a7dca6462dcf3b52b2,226987.93
+K7 Cumulative Share,seller_id = 4869f7a5dfa277a7dca6462dcf3b52b2,0.017168
+K13 Avg Score Late,none,2.270491
+K13 Avg Score On-Time,none,4.290386
+K16 Segment Customers,segment = At-Risk High-Value,20725.0
+K16 Segment Customers,segment = Champions,1203.0
+K16 Segment Customers,segment = Hibernating,33693.0
+K16 Segment Customers,segment = New Customers,21658.0
+K16 Segment Customers,segment = Recent High-Value,14481.0
+K16 Segment Customers,segment = Repeat Lapsing,1598.0

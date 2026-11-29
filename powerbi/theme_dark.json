@@ -1,0 +1,21 @@
+{
+  "name": "Olist Dark",
+  "dataColors": [
+    "#6E9BD9",
+    "#F2B84B",
+    "#A58BCB",
+    "#9CA3AF",
+    "#B58476",
+    "#E58BB8",
+    "#4FC3D6",
+    "#D4BE5A"
+  ],
+  "background": "#111827",
+  "foreground": "#F3F4F6",
+  "tableAccent": "#6E9BD9",
+  "good": "#4CC38A",
+  "bad": "#F0736A",
+  "neutral": "#9CA3AF",
+  "maximum": "#6E9BD9",
+  "minimum": "#1F2D4A"
+}

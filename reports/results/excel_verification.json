@@ -1,0 +1,13 @@
+{
+  "status_cells": 51,
+  "not_ok": 0,
+  "max_abs_diff": {
+    "Monthly K1": 0,
+    "Monthly K4": 0,
+    "State": 0,
+    "Category": 0,
+    "KPI": 0
+  },
+  "bad": [],
+  "engine": "LibreOffice headless full recalculation (OOXMLRecalcMode=0)"
+}

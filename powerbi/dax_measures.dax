@@ -1,0 +1,176 @@
+// Power BI DAX measures for the Olist star schema (see model_and_relationships.md for the model).
+// One definition per KPI, identical to docs/kpi_definitions.md. Python replica: scripts/dax_replica.py.
+// Gotcha used below: in DAX a BLANK() compares equal to 0 and FALSE, so every filter on delivery_days or
+// days_vs_estimate also tests NOT ISBLANK(...); otherwise orders without a delivery date leak into K9-K11.
+// Create all of these in a table named _Measures (Enter data, one empty column, then hide the column).
+
+// ---------- Calculated columns (create in the Data view) ----------
+// dim_seller[Seller Revenue] =
+//     ROUND ( CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" ), 2 )
+// dim_seller[Revenue Rank] =
+//     VAR r  = dim_seller[Seller Revenue]
+//     VAR id = dim_seller[seller_id]
+//     RETURN COUNTROWS ( FILTER ( dim_seller, dim_seller[Seller Revenue] > r
+//                                 || ( dim_seller[Seller Revenue] = r && dim_seller[seller_id] < id ) ) ) + 1
+
+// ---------- A. Performance ----------
+K1 Revenue = CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" )
+
+K2 Orders = CALCULATE ( DISTINCTCOUNT ( fact_orders[order_id] ), fact_orders[order_status] = "delivered" )
+
+K3 AOV = DIVIDE ( [K1 Revenue], [K2 Orders] )
+
+K4 Prior Month Revenue =
+CALCULATE ( [K1 Revenue], DATEADD ( dim_date[date], -1, MONTH ), dim_date[is_complete_month] = TRUE () )
+
+K4 MoM Growth =
+IF (
+    HASONEVALUE ( dim_date[year_month] ),
+    VAR cur = CALCULATE ( [K1 Revenue], dim_date[is_complete_month] = TRUE () )
+    VAR pr  = [K4 Prior Month Revenue]
+    RETURN IF ( NOT ISBLANK ( cur ) && NOT ISBLANK ( pr ), DIVIDE ( cur - pr, pr ) )
+)
+
+K5 Category Share =
+DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_product[product_category_english] ) ) )
+
+K6 Region Share =
+DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_customer[customer_state] ) ) )
+
+K7 Seller Share =
+DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_seller ) ) )
+
+K7 Top10 Share =
+DIVIDE (
+    CALCULATE ( [K1 Revenue], FILTER ( ALL ( dim_seller ), dim_seller[Revenue Rank] <= 10 ) ),
+    CALCULATE ( [K1 Revenue], ALL ( dim_seller ) )
+)
+
+K7 Cumulative Share =
+VAR rk = MAX ( dim_seller[Revenue Rank] )
+RETURN DIVIDE (
+    CALCULATE ( [K1 Revenue], FILTER ( ALL ( dim_seller ), dim_seller[Revenue Rank] <= rk ) ),
+    CALCULATE ( [K1 Revenue], ALL ( dim_seller ) )
+)
+
+// ---------- B. Operations ----------
+Timed Orders =
+CALCULATE (
+    COUNTROWS ( fact_orders ),
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[delivery_days] ) )
+)
+
+Late Orders =
+CALCULATE (
+    COUNTROWS ( fact_orders ),
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+)
+
+K8 Avg Delivery Days =
+CALCULATE ( AVERAGE ( fact_orders[delivery_days] ), fact_orders[order_status] = "delivered" )
+
+K8 Median Delivery Days =
+CALCULATE ( MEDIAN ( fact_orders[delivery_days] ), fact_orders[order_status] = "delivered" )
+
+K9 On-Time Rate = DIVIDE ( [Timed Orders] - [Late Orders], [Timed Orders] )
+
+K10 Late Rate = DIVIDE ( [Late Orders], [Timed Orders] )
+
+K11 Avg Delay Days =
+CALCULATE (
+    AVERAGE ( fact_orders[days_vs_estimate] ),
+    fact_orders[order_status] = "delivered",
+    fact_orders[days_vs_estimate] > 0
+)
+
+K12 Canceled Orders = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "canceled" )
+
+K12 Cancellation Rate = DIVIDE ( [K12 Canceled Orders], COUNTROWS ( fact_orders ) )
+
+// Seller grain: filters on dim_seller reach fact_order_items only, so the seller's order ids are
+// pushed onto fact_orders with TREATAS (each order counts once per seller).
+Seller Orders =
+CALCULATE ( COUNTROWS ( fact_orders ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_orders[order_id] ) )
+
+Seller Canceled Orders =
+CALCULATE ( [Seller Orders], fact_orders[order_status] = "canceled" )
+
+Seller Cancellation Rate = DIVIDE ( [Seller Canceled Orders], [Seller Orders] )
+
+Seller Timed Orders =
+CALCULATE (
+    [Seller Orders],
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[delivery_days] ) )
+)
+
+Seller Late Orders =
+CALCULATE (
+    [Seller Orders],
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+)
+
+Seller Late Rate = DIVIDE ( [Seller Late Orders], [Seller Timed Orders] )
+
+Seller Avg Delay Days =
+CALCULATE (
+    AVERAGE ( fact_orders[days_vs_estimate] ),
+    TREATAS ( VALUES ( fact_order_items[order_id] ), fact_orders[order_id] ),
+    fact_orders[order_status] = "delivered",
+    fact_orders[days_vs_estimate] > 0
+)
+
+// ---------- C. Customer ----------
+K13 Avg Review Score = AVERAGE ( fact_reviews[review_score] )
+
+K13 Reviews = COUNTROWS ( fact_reviews )
+
+K13 Avg Score On-Time =
+CALCULATE (
+    [K13 Avg Review Score],
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] <= 0 )
+)
+
+K13 Avg Score Late =
+CALCULATE (
+    [K13 Avg Review Score],
+    fact_orders[order_status] = "delivered",
+    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+)
+
+K14 Low-Score Share =
+DIVIDE ( CALCULATE ( COUNTROWS ( fact_reviews ), fact_reviews[review_score] <= 2 ), COUNTROWS ( fact_reviews ) )
+
+K14 Score Share =
+DIVIDE ( COUNTROWS ( fact_reviews ), CALCULATE ( COUNTROWS ( fact_reviews ), ALL ( fact_reviews[review_score] ) ) )
+
+K15 Customers 1+ =
+SUMX (
+    VALUES ( dim_customer[customer_unique_id] ),
+    IF ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "delivered" ) >= 1, 1, 0 )
+)
+
+K15 Customers 2+ =
+SUMX (
+    VALUES ( dim_customer[customer_unique_id] ),
+    IF ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "delivered" ) >= 2, 1, 0 )
+)
+
+K15 Repeat Rate = DIVIDE ( [K15 Customers 2+], [K15 Customers 1+] )
+
+K16 Segment Customers = COUNTROWS ( rfm_customer )
+
+K16 Segment Revenue = SUM ( rfm_customer[monetary] )
+
+K17 Category Avg Score =
+CALCULATE (
+    AVERAGE ( fact_reviews[review_score] ),
+    TREATAS ( VALUES ( fact_order_items[order_id] ), fact_reviews[order_id] )
+)
+
+K17 Category Reviews =
+CALCULATE ( COUNTROWS ( fact_reviews ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_reviews[order_id] ) )
