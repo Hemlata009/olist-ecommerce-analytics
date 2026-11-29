@@ -1,0 +1,19 @@
+area,rule,rows_affected,business_reason
+geolocation,"Aggregate raw points to one row per zip prefix (mean lat/lng, most frequent city/state)",981148,Raw file has many points per prefix and would multiply any join; one row per prefix keeps joins one-to-one
+dim_geography,Add prefixes missing from geolocation with null lat/lng and city/state from the customer or seller row,162,"Keeps every customer and seller joinable; coordinates are unknown, not guessed"
+dim_product,Label products with no category as 'unknown',610,Their sales are real revenue; dropping them would understate K1 and K5
+dim_product,Keep the Portuguese name for products whose category is missing from the translation file (2 categories),13,Two categories have no translation; they stay visible instead of becoming null
+dim_product,Leave null weight and dimensions as null,2,Imputing would invent data and no KPI uses them
+dim_product,Rename misspelled columns (lenght -> length),0,Readability only
+dim_date,Flag 2017-01..2018-08 as complete months,244,Months outside have too few orders for MoM growth (see 01_exploration)
+fact_orders,Orders with no items get item_count 0 and price 0,775,Mostly canceled/unavailable orders; they never produced revenue
+fact_orders,Order with no payment keeps payment_total null,1,Unknown is not zero
+fact_orders,"Report payment vs price+freight variance for orders with items, no adjustment",303,Instalment interest and vouchers explain gaps; revenue is defined on item price so it is unaffected
+fact_orders,"Orders with payments but no items: keep, price 0",775,Payment captured before cancellation/unavailability; no product revenue
+fact_orders,"Delivered orders with no delivery date: keep, delivery metrics null",8,They are still delivered revenue (K1/K2) but cannot be timed (K8-K11 denominators exclude them)
+fact_orders,"Non-delivered orders with a delivery date: keep raw date, delivery metrics null",6,Status says not delivered; delivery KPIs follow status
+fact_orders,Delivered before carrier handover: keep,23,Carrier scan lag; customer delivery date is the KPI input
+fact_orders,"Very long deliveries (101+ days): keep, flagged in report",63,Genuine slow cases are the point of K8/K11; tests use rank statistics so they do not dominate
+fact_payments,Keep zero-value payments,9,Voucher/not_defined rows are real events and add 0 to totals
+fact_reviews,"Keep the latest review per order by answer timestamp, ties by review_id",551,Frozen K13 rule; prevents double-counting an order; no ties existed (01_exploration)
+fact_reviews,Do not store review text,98673,No KPI uses it; keeps the table small and avoids personal free text

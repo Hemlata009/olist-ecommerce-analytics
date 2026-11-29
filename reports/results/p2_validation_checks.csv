@@ -1,0 +1,37 @@
+check,passed,detail
+fact_orders primary key unique,True,['order_id']
+fact_order_items primary key unique,True,"['order_id', 'order_item_id']"
+fact_payments primary key unique,True,"['order_id', 'payment_sequential']"
+fact_reviews primary key unique,True,['order_id']
+dim_customer primary key unique,True,['customer_id']
+dim_seller primary key unique,True,['seller_id']
+dim_product primary key unique,True,['product_id']
+dim_date primary key unique,True,['date_key']
+dim_geography primary key unique,True,['zip_code_prefix']
+fact_orders.customer_id -> dim_customer.customer_id no orphans,True,orphans=0
+fact_order_items.order_id -> fact_orders.order_id no orphans,True,orphans=0
+fact_order_items.product_id -> dim_product.product_id no orphans,True,orphans=0
+fact_order_items.seller_id -> dim_seller.seller_id no orphans,True,orphans=0
+fact_payments.order_id -> fact_orders.order_id no orphans,True,orphans=0
+fact_reviews.order_id -> fact_orders.order_id no orphans,True,orphans=0
+dim_customer.customer_zip_code_prefix -> dim_geography.zip_code_prefix no orphans,True,orphans=0
+dim_seller.seller_zip_code_prefix -> dim_geography.zip_code_prefix no orphans,True,orphans=0
+fact_orders.purchase_date_key -> dim_date.date_key no orphans,True,orphans=0
+raw row counts preserved: orders,True,
+raw row counts preserved: items,True,
+raw row counts preserved: payments,True,
+one review per reviewed order,True,
+review score in 1..5,True,
+price and freight non-negative,True,
+no order delivered before purchase,True,
+payment_rows sum equals payment rows,True,
+K9 + K10 partition: late + on-time = timed delivered,True,
+R2 items INNER JOIN delivered orders (K1),True,13221498.11
+R2 + dim_customer,True,13221498.11
+R2 + dim_customer + dim_geography (customer zip),True,13221498.11
+R2 + dim_product,True,13221498.11
+R2 + dim_seller,True,13221498.11
+R2 + dim_date (purchase),True,13221498.11
+R2 + fact_reviews (one per order),True,13221498.11
+R2 + payments aggregated to order level,True,13221498.11
+negative controls do inflate revenue (test is sensitive),True,

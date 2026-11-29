@@ -11,3 +11,4 @@ psycopg[binary]
 openpyxl
 xlsxwriter
 pyarrow
+pytest

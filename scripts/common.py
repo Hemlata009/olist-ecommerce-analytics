@@ -53,6 +53,13 @@ def read_raw(key, **kw):
     return pd.read_csv(RAW / RAW_FILES[key], **kw)
 
 
+def read_proc(name, **kw):
+    cols = pd.read_csv(PROC / f"{name}.csv", nrows=0).columns
+    dtype = {c: str for c in cols if "zip" in c}
+    parse = [c for c in cols if c.endswith("_ts") or c in ("date", "month_start")]
+    return pd.read_csv(PROC / f"{name}.csv", dtype=dtype, parse_dates=parse, **kw)
+
+
 def save_df(df, name):
     df.to_csv(RES / f"{name}.csv", index=False)
     return df

@@ -1,0 +1,11 @@
+step,rows,sum_item_price,equals_K1,K1
+items INNER JOIN delivered orders (K1),110197,13221498.11,True,13221498.11
++ dim_customer,110197,13221498.11,True,13221498.11
++ dim_customer + dim_geography (customer zip),110197,13221498.11,True,13221498.11
++ dim_product,110197,13221498.11,True,13221498.11
++ dim_seller,110197,13221498.11,True,13221498.11
++ dim_date (purchase),110197,13221498.11,True,13221498.11
++ fact_reviews (one per order),110197,13221498.11,True,13221498.11
++ payments aggregated to order level,110197,13221498.11,True,13221498.11
+NEGATIVE CONTROL: + raw payment rows (not aggregated),115038,13813963.68,False,13221498.11
+NEGATIVE CONTROL: + raw reviews (not deduplicated),110840,13279836.59,False,13221498.11

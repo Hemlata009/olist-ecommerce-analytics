@@ -3,8 +3,8 @@
 | Phase | Status | Last gate |
 |---|---|---|
 | 1 Exploration and docs | done | nbconvert 01_exploration exit 0 |
-| 2 Cleaning | next | |
-| 3 PostgreSQL and SQL | | |
+| 2 Cleaning | done | nbconvert 02_cleaning exit 0; pytest tests 6 passed |
+| 3 PostgreSQL and SQL | next | |
 | 4 Python EDA | | |
 | 5 Power BI and Excel | | |
 | 6 Insights | | |

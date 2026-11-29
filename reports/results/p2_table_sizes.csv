@@ -1,0 +1,10 @@
+table,rows,columns
+fact_orders,99441,21
+fact_order_items,112650,7
+fact_payments,103886,5
+fact_reviews,98673,8
+dim_customer,99441,5
+dim_seller,3095,4
+dim_product,32951,10
+dim_date,852,12
+dim_geography,19177,6
