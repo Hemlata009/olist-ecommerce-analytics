@@ -1,0 +1,22 @@
+{
+  "n": 95824,
+  "spearman_days_vs_estimate_rho": -0.17644244393133116,
+  "spearman_days_vs_estimate_p": 0.0,
+  "spearman_delivery_days_rho": -0.23457864310584894,
+  "spearman_delivery_days_p": 0.0,
+  "late_n": 6381,
+  "on_time_n": 89443,
+  "late_mean_score": 2.270490518727472,
+  "on_time_mean_score": 4.290386055923885,
+  "late_median_score": 1.0,
+  "on_time_median_score": 5.0,
+  "mannwhitney_U": 103305546.0,
+  "mannwhitney_p": 0.0,
+  "p_note": "p-values of 0.0 underflow float precision, read as p < 1e-300",
+  "rank_biserial_effect": -0.6379916974646743,
+  "prob_late_score_higher_than_on_time": 0.18100415126766284,
+  "mean_score_gap_on_time_minus_late": 2.0198955371964127,
+  "gap_bootstrap_ci_low": 1.9821518722350722,
+  "gap_bootstrap_ci_high": 2.060922606284176,
+  "note": "Association only: late deliveries also differ in category, seller, region and order size."
+}

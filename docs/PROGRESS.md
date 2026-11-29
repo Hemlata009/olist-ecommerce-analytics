@@ -5,8 +5,8 @@
 | 1 Exploration and docs | done | nbconvert 01_exploration exit 0 |
 | 2 Cleaning | done | nbconvert 02_cleaning exit 0; pytest tests 6 passed |
 | 3 PostgreSQL and SQL | done | reconcile.py --no-dax: 82/82 columns match; check_sql_headers.py: 54 queries ok |
-| 4 Python EDA | next | |
-| 5 Power BI and Excel | | |
+| 4 Python EDA | done | nbconvert 03_eda_analysis exit 0; 21 charts in reports/figures |
+| 5 Power BI and Excel | next | |
 | 6 Insights | | |
 | 7 README and polish | | |
 
