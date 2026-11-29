@@ -1,0 +1,12 @@
+metric,value
+distinct customer_id,99441
+distinct customer_unique_id,96096
+distinct sellers,3095
+distinct products,32951
+product categories (pt),73
+products with null category,610
+categories missing from translation,2
+distinct zip prefixes in geolocation,19015
+customer zip prefixes not in geolocation,157
+seller zip prefixes not in geolocation,7
+customer states,27

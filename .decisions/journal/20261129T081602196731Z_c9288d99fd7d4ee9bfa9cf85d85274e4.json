@@ -1,0 +1,18 @@
+{
+  "action": "comment",
+  "actor": {
+    "id": "claude-code",
+    "kind": "agent",
+    "name": null,
+    "on_behalf_of": "divyam@campx.in"
+  },
+  "changes": [],
+  "decision_ids": [
+    "dec_4264a3d46415464190d8ed3236accd08"
+  ],
+  "edge_ids": [],
+  "event_id": "evt_c9288d99fd7d4ee9bfa9cf85d85274e4",
+  "note": "Phase 1 evidence: 97.0% of customers have 1 delivered order, 2.76% have 2, 0.24% have 3+ (p1_rfm_frequency.csv). Buckets kept as frozen; segment rules in dec_aedf7c4a.",
+  "schema_version": "1.0",
+  "timestamp": "2026-11-29T08:16:02.196731Z"
+}

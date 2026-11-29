@@ -1,0 +1,18 @@
+{
+  "action": "comment",
+  "actor": {
+    "id": "claude-code",
+    "kind": "agent",
+    "name": null,
+    "on_behalf_of": "divyam@campx.in"
+  },
+  "changes": [],
+  "decision_ids": [
+    "dec_8cddefb5ecfe4a56abc9d8b8c0c0f33b"
+  ],
+  "edge_ids": [],
+  "event_id": "evt_dc2bad56f58d4c699308d22b73619e95",
+  "note": "Phase 1 evidence: 547 orders have 2+ reviews (max 3), 202 with differing scores, 0 ties on answer timestamp (p1_multi_review.csv). Rule confirmed; review_id added as tie-break for determinism.",
+  "schema_version": "1.0",
+  "timestamp": "2026-11-29T08:16:01.592961Z"
+}

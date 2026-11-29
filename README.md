@@ -2,13 +2,16 @@
 
 Olist Brazilian E-Commerce dataset. Scope is frozen in [docs/scope_v1.md](docs/scope_v1.md); decisions are in `.decisions/`.
 
-Status: setup complete, Phase 1 not started.
+Status: Phase 1 complete, README skeleton. Sections below are filled in Phase 7.
 
-## Setup
-
-```bash
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -r requirements.txt
-```
-
-Data: download https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce and unzip the 9 CSVs into `data/raw/` (gitignored).
+## Overview
+## Business problem
+## Dataset
+## Stack
+## Architecture
+## Business questions
+## KPIs
+See [docs/kpi_definitions.md](docs/kpi_definitions.md).
+## Findings
+## Recommendations
+## Reproduce

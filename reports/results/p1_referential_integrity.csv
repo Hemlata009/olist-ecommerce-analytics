@@ -1,0 +1,10 @@
+check,rows
+items.order_id not in orders,0
+payments.order_id not in orders,0
+reviews.order_id not in orders,0
+orders.customer_id not in customers,0
+items.seller_id not in sellers,0
+items.product_id not in products,0
+orders without any item,775
+orders without any payment,1
+orders without any review,768

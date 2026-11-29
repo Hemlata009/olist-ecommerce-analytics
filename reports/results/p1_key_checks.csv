@@ -1,0 +1,10 @@
+table,key,is_unique
+orders,order_id,True
+customers,customer_id,True
+customers,customer_unique_id (not unique by design),False
+sellers,seller_id,True
+products,product_id,True
+items,"(order_id, order_item_id)",True
+payments,"(order_id, payment_sequential)",True
+reviews,review_id,False
+reviews,order_id,False

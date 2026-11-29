@@ -1,0 +1,9 @@
+order_status,orders,share,with_items,delivered_date_null
+delivered,96478,0.9702,96478,8
+shipped,1107,0.01113,1106,1107
+canceled,625,0.00629,461,619
+unavailable,609,0.00612,6,609
+invoiced,314,0.00316,312,314
+processing,301,0.00303,301,301
+created,5,5e-05,0,5
+approved,2,2e-05,2,2

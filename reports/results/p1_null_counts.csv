@@ -1,0 +1,14 @@
+table,column,nulls
+orders,order_approved_at,160
+orders,order_delivered_carrier_date,1783
+orders,order_delivered_customer_date,2965
+reviews,review_comment_title,87656
+reviews,review_comment_message,58247
+products,product_category_name,610
+products,product_name_lenght,610
+products,product_description_lenght,610
+products,product_photos_qty,610
+products,product_weight_g,2
+products,product_length_cm,2
+products,product_height_cm,2
+products,product_width_cm,2

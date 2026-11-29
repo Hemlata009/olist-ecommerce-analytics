@@ -1,0 +1,9 @@
+metric,value
+reviews rows,99224
+distinct orders reviewed,98673
+orders with 2+ reviews,547
+max reviews on one order,3
+rows of multi-review orders,1098
+multi-review orders whose scores differ,202
+multi-review rows tied on answer timestamp,0
+review_id values that repeat across rows,1603

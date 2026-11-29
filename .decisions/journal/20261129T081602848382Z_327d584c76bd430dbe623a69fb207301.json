@@ -1,0 +1,18 @@
+{
+  "action": "comment",
+  "actor": {
+    "id": "claude-code",
+    "kind": "agent",
+    "name": null,
+    "on_behalf_of": "divyam@campx.in"
+  },
+  "changes": [],
+  "decision_ids": [
+    "dec_3488fe70c99a4148aaaac0332c94ad70"
+  ],
+  "edge_ids": [],
+  "event_id": "evt_327d584c76bd430dbe623a69fb207301",
+  "note": "Consent for creating and loading local database olist recorded in docs/GOAL.md (pre-authorised writes); scope limited to the local postgresql@16 olist database.",
+  "schema_version": "1.0",
+  "timestamp": "2026-11-29T08:16:02.848382Z"
+}

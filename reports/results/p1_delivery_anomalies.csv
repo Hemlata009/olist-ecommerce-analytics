@@ -1,0 +1,9 @@
+check,orders
+"delivered, customer delivery date missing",8
+"delivered, carrier date missing",2
+delivered date before purchase,0
+delivered date before carrier date,23
+not delivered but has customer delivery date,6
+estimated date before purchase,0
+estimated date has a time part,0
+"delivered, delivery > 100 days after purchase",63
