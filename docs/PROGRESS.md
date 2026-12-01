@@ -20,19 +20,20 @@ Nothing blocks the build. The owner-only steps below remain.
 
 | Step | Where |
 |---|---|
-| Build the Power BI report (3 pages and the check page) and compare the check page with the expected values | powerbi/build_guide.md, powerbi/check_page_expected_values.csv |
 | `decigraph confirm` on the agent-accepted and proposed decisions | `decigraph list` |
 
 ## Not verified
 
 | Item | Why |
 |---|---|
-| DAX inside Power BI Desktop | Desktop is Windows-only; DAX logic is verified through scripts/dax_replica.py, not by the DAX engine |
-| PBIP / TMDL | Not generated: cannot be opened or validated on macOS (see powerbi/model_and_relationships.md) |
 
-## 2026-12-01 Windows follow-up
+## 2026-12-01 Windows follow-up (Excel and Power BI)
 
-| Item | Status | Gate |
+| Item | Status | Gate (command and result) |
 |---|---|---|
-| Excel pivots P1-P6 + Pivot_Checks, verified in Microsoft Excel | done | `python scripts/excel_pivots.py`: 211 status cells, 0 not OK |
-| Power BI PBIP report | next | |
+| Excel pivots P1-P6 + Pivot_Checks, workbook verified in Microsoft Excel | done | `python scripts/excel_pivots.py`: 211 status cells, 0 not OK |
+| Power BI project generated (TMDL + PBIR) | done | `python scripts/validate_pbip.py`: 58 JSON files, 0 schema errors; TMDL parses (13 tables, 57 measures, 12 relationships) |
+| Power BI DAX checked in Power BI Desktop | done | `python scripts/pbi_verify.py --refresh`: 51 of 51 check rows OK, 46 visual queries OK, row counts match |
+| One-command Windows run | done | `scriptsun_bi.ps1 -Desktop` ends ALL BI STEPS PASSED; pytest 17 passed |
+
+Left: `decigraph confirm` (owner). Publishing to the Power BI Service needs an organisational account (owner).

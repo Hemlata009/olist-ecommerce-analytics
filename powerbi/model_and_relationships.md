@@ -41,11 +41,17 @@ Rules that keep numbers right:
 - K4 needs `dim_date` to be a complete, marked date table (it is: 2016-09-01 to 2018-12-31, no gaps).
 - `dim_seller[Seller Revenue]` and `dim_seller[Revenue Rank]` are calculated columns (formulas at the top of `dax_measures.dax`).
 
-## PBIP / TMDL: not generated
+## PBIP / TMDL project (generated)
 
-Power BI Desktop runs on Windows only; this project was built on macOS, so a PBIP or TMDL folder could not be opened or validated here. An unvalidated model file risks failing to load, so none is shipped. The relationships above and `dax_measures.dax` carry everything a TMDL model would hold; once the model is built in Desktop, save it as a PBIP project (File > Save as > Power BI Project) if you want it in version control.
+`scripts/make_pbip.py` writes `powerbi/OlistAnalytics.pbip`: the semantic model as TMDL (`OlistAnalytics.SemanticModel/definition/`, tables, relationships and measures exactly as above, measures read from `dax_measures.dax`) and the report as PBIR (`OlistAnalytics.Report/definition/`, one folder per page and visual). Do not edit the generated files by hand: change `dax_measures.dax` or the generator and rerun it, so the text stays diffable in git.
+
+- Data source: every table reads `DataFolder & "<table>.csv"`. `DataFolder` is a model parameter holding the absolute path of `powerbi/data/` on the machine that generated the project; change it in Transform data > Manage parameters (keep the trailing backslash) or rerun the generator after moving the repository.
+- `discourageImplicitMeasures` is on: every visual uses a named measure, so no visual can silently sum a key or a rate.
+- `check_expected` (from `check_page_expected_values.csv` plus report-helper rows) and `new_vs_repeat` (from the SQL result) are small helper tables with no relationships.
+- `scripts/validate_pbip.py` checks every report JSON file against the Microsoft schema it names and parses the model with Microsoft's TmdlSerializer before Power BI Desktop opens it.
 
 ## How DAX parity is verified (R1)
 
 1. `scripts/dax_replica.py` re-implements every measure in `dax_measures.dax` over these CSVs using the same filter logic and BLANK rules; `scripts/reconcile.py` compares it with Python and SQL (see `reports/results/reconciliation.csv`).
-2. A check page in the report (spec in `build_guide.md`) shows each measure next to the expected value in `check_page_expected_values.csv`. Matching them in Power BI Desktop is the owner's step; it is not yet done.
+2. The hidden Check page shows every measure, computed by Power BI, next to its expected value with a status column; the generated `[Check Actual]` measure evaluates each row under its own filter.
+3. `scripts/pbi_verify.py --refresh` (Windows, Power BI Desktop open) refreshes the model and runs the same comparison plus one query per visual through ADOMD.NET: `reports/results/powerbi_dax_check.csv`, `powerbi_visual_smoke.csv`, `powerbi_verification.json`.

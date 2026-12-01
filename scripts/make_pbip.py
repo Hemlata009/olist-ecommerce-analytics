@@ -18,8 +18,16 @@ DATA = PB / "data"
 NAME = "OlistAnalytics"
 SM = PB / f"{NAME}.SemanticModel"
 RP = PB / f"{NAME}.Report"
-PBI_BIN = Path(subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-AppxPackage Microsoft.MicrosoftPowerBIDesktop).InstallLocation"],
-                             capture_output=True, text=True).stdout.strip() or r"C:\Program Files\Microsoft Power BI Desktop")
+def _pbi_bin():
+    """Power BI Desktop install folder (Store or MSI build); None off Windows."""
+    if os.name != "nt":
+        return None
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-AppxPackage Microsoft.MicrosoftPowerBIDesktop).InstallLocation"],
+                         capture_output=True, text=True).stdout.strip()
+    return Path(out or r"C:\Program Files\Microsoft Power BI Desktop")
+
+
+PBI_BIN = _pbi_bin()
 NS = uuid.UUID("6f1c2f8e-1d2a-4c55-9a43-0e9f3b6f7a10")
 tag = lambda s: str(uuid.uuid5(NS, s))
 q = lambda n: n if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", n) else "'" + n.replace("'", "''") + "'"
@@ -432,14 +440,18 @@ def page_check():
 
 
 def build_report():
+    sr = RP / "StaticResources"
+    # base theme: newest one shipped with the local Power BI Desktop, else the copy already in the repo
+    src = PBI_BIN / "bin" / "WebView2Resources" / "minerva" / "sharedresources" / "BaseThemes" if PBI_BIN else sr / "SharedResources" / "BaseThemes"
+    base = sorted(src.glob("*CY2*.json"), key=lambda f: (f.name.startswith("Fluent2"), f.name))[-1]
+    base_name, base_bytes = base.name, base.read_bytes()
     shutil.rmtree(RP, ignore_errors=True)
     d = RP / "definition"
     pages = [page_exec(), page_ops(), page_cx(), page_check()]
     active = os.environ.get("PBIP_ACTIVE_PAGE", pages[0].key)  # lets scripted screenshots open a chosen page
-    base = sorted((PBI_BIN / "bin" / "WebView2Resources" / "minerva" / "sharedresources" / "BaseThemes").glob("*CY2*.json"), key=lambda f: (f.name.startswith("Fluent2"), f.name))[-1]
-    sr = RP / "StaticResources"
     (sr / "SharedResources" / "BaseThemes").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(base, sr / "SharedResources" / "BaseThemes" / base.name)
+    (sr / "SharedResources" / "BaseThemes" / base_name).write_bytes(base_bytes)
+    base = Path(base_name)
     (sr / "RegisteredResources").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(PB / "theme_light.json", sr / "RegisteredResources" / "theme_light.json")
     wjson(RP / "definition.pbir", {"version": "4.0", "datasetReference": {"byPath": {"path": f"../{NAME}.SemanticModel"}}})

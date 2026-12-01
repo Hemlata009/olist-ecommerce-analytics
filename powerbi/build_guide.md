@@ -1,5 +1,7 @@
 # Build guide: 3 dashboards plus a check page
 
+**The report is now generated (2026-12-01):** `scripts/make_pbip.py` builds all pages below into `powerbi/OlistAnalytics.pbip`; open it in Power BI Desktop and click Refresh. This guide stays as the design specification. Differences from the original wireframes, all to keep numbers testable and the canvas readable: slicers sit in the page header (month range on `dim_date[month_start]`, state dropdown), synced across pages; Top N / Bottom N / 50+ order limits are measures (`K1 Revenue Top 10 Category`, `K17 Lowest Score Category`, `Seller ... 50+`) instead of visual filters; monthly trend visuals use the `... Trend` measures, which are blank for incomplete months (same rule as K4); revenue by state is a bar chart (no map service needed); the box plot (marketplace visual) is replaced by average days vs estimate per review score; the order status donut is a bar chart.
+
 Canvas 1280 x 720 (16:9). Import `theme_light.json`, then build a dark variant by importing `theme_dark.json` (View > Themes > Browse for themes). Colours come from the theme in fixed order, so assign them by series order, never by hand. Measures are in `dax_measures.dax`; the model is in `model_and_relationships.md`.
 
 ## Visual rules (all pages)

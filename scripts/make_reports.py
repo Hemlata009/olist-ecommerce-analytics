@@ -302,8 +302,8 @@ Brazilian E-Commerce Public Dataset by Olist: https://www.kaggle.com/datasets/ol
 |---|---|
 | Cleaning and EDA | Python 3.12, pandas, SciPy (Spearman, Mann-Whitney only; no ML), matplotlib, Jupyter |
 | Warehouse | PostgreSQL 16 (local database olist) |
-| Validation | Excel workbook with SUMIFS, XLOOKUP and data checks, recalculated and checked with LibreOffice |
-| BI | Power BI model spec, DAX measures, build guide (the .pbix is built by the owner) |
+| Validation | Excel workbook with SUMIFS, XLOOKUP, data checks and pivots, recalculated and checked in Microsoft Excel (COM) or LibreOffice |
+| BI | Power BI project (PBIP: TMDL semantic model + PBIR report) generated from the DAX source, schema-validated, and checked by DAX queries inside Power BI Desktop |
 | Tests and governance | pytest, SQL header check, number-trace check, decigraph |
 
 ## Architecture
@@ -385,8 +385,8 @@ See [reports/recommendations.md](reports/recommendations.md): cut very late deli
 | sql/ | schema.sql, load.sh, kpi_queries.sql, business_analysis.sql |
 | scripts/ | KPI code, reconciliation, DAX replica, Excel and report builders, checks |
 | data/processed/ | The 9-table star schema |
-| powerbi/ | Star-schema CSVs, DAX measures, model doc, build guide, themes, check-page values |
-| excel/ | Validation workbook, pivot and Power Query guide |
+| powerbi/ | OlistAnalytics.pbip (model + report), star-schema CSVs, DAX measures, model doc, build guide, themes, check-page values |
+| excel/ | Validation workbook with pivots and a live Pivot_Checks sheet, pivot and Power Query guide |
 | reports/ | Data quality report, insights, recommendations, executive summary, result tables, figures |
 | docs/ | Scope, KPI definitions, data dictionary, schema diagram, progress log |
 
@@ -404,9 +404,20 @@ bash scripts/reproduce.sh
 
 scripts/reproduce.sh runs, in order: the three notebooks (nbconvert --execute), the pytest suite, sql/load.sh (creates the local database olist and loads the star schema; writes only to that local database), the business SQL, the Power BI export, the reconciliation, the Excel build and verification, the report generator and the number-trace check. It stops at the first failure. Expected end state: reconciliation shows zero differences and every check prints its pass line.
 
-## Not verified here
+### Excel and Power BI (Windows, needs Microsoft Excel and Power BI Desktop)
 
-Power BI Desktop and Microsoft Excel are not available on this machine: the DAX is verified through a Python replica, and the Excel formulas through a LibreOffice recalculation. The Power BI report, the Excel pivots and the check-page comparison are owner steps listed in docs/PROGRESS.md.
+~~~powershell
+py -m pip install -r requirements.txt pywin32
+powershell -ExecutionPolicy Bypass -File scriptsun_bi.ps1 -Desktop
+~~~
+
+scripts/run_bi.ps1 rebuilds the workbook, adds the pivots and recalculates it in Microsoft Excel (every status cell must read OK), generates powerbi/OlistAnalytics.pbip, validates it against the Microsoft report schemas and the TMDL parser, runs the tests, then opens it in Power BI Desktop, refreshes the model from powerbi/data/ and runs every check-page row and every visual query as DAX. Results: reports/results/excel_verification.json and powerbi_verification.json.
+
+To use the report: open powerbi/OlistAnalytics.pbip in Power BI Desktop and click Refresh. If the repository is in another folder, set the DataFolder parameter (Transform data > Manage parameters) to the full path of powerbi/data/ with a trailing backslash, or rerun scripts/make_pbip.py. Hide or delete the Check page before publishing.
+
+## Verification
+
+Python, SQL and DAX agree: the reconciliation compares Python with SQL and with a Python replica of the DAX, and the Power BI check page compares every DAX measure, computed by Power BI itself, with the Python value. The Excel workbook recomputes the KPIs with worksheet formulas and pivots and compares them with Python. Not covered: the Power BI Service (publishing, scheduled refresh, sharing), which needs an organisational account.
 """
 readme = readme.replace("~~~", "```")
 (ROOT / "README.md").write_text(readme)

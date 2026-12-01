@@ -22,6 +22,11 @@ COM drives Microsoft Excel itself, so the workbook formulas are now verified by 
 - Bug found by the real DAX engine: `VAR id` in `dim_seller[Revenue Rank]` (from `dax_measures.dax`) does not parse because `id` is reserved in DAX. The Python replica could not catch this. Renamed to `sid`.
 - Report design choices: every visual uses an explicit measure (implicit measures are discouraged in the model); Top 10 / Bottom 10 / 50+ order filters are measures, not visual filters, so they are visible in DAX and testable; the check page computes every expected value with one generated `[Check Actual]` SWITCH measure.
 
+## Improvement rounds (senior analyst review)
+1. Round 1: report opened in Desktop with data; found clipped KPI cards, cluttered auto subtitles, duplicate slicer headers. Fixed.
+2. Round 2: trend lines plunged on thin 2016 months, so trend visuals use complete months only (same rule as K4); donut replaced by a bar chart; on-time vs late uses the reserved good/bad colours; report-only helper measures (latest MoM, Top 10 category, lowest-scoring category, sellers 50+, trend) added to the check page with expected values from the saved analysis results. 51/51 OK.
+3. Round 3: production readiness: static tests for the PBIP (every visual field exists in the model, no overlaps, every KPI on the check page, no reserved DAX names), generator runs off Windows using the committed base theme, one-command `scripts/run_bi.ps1`, docs and README updated.
+
 ## Next steps
-- Power BI PBIP build and DAX check against `powerbi/check_page_expected_values.csv`.
 - `decigraph confirm` stays with the owner.
+- Optional: publish to the Power BI Service (needs an organisational account).
