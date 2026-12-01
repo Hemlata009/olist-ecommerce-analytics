@@ -47,6 +47,59 @@
         }
       }
     },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2E8B57'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.K13 Avg Score On-Time"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C0392B'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.K13 Avg Score Late"
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -61,7 +114,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg score: on-time vs late delivery'"
+                  "Value": "'Avg score: on-time (green) vs late (red)'"
                 }
               }
             }
@@ -87,7 +140,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg score: on-time vs late delivery'"
+                  "Value": "'Avg score: on-time (green) vs late (red)'"
                 }
               }
             }

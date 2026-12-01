@@ -10,7 +10,7 @@
     "tabOrder": 13000
   },
   "visual": {
-    "visualType": "donutChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -50,6 +50,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "All Orders"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -66,7 +84,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Order status mix (all orders)'"
+                  "Value": "'Orders by status (all orders)'"
                 }
               }
             }
@@ -92,7 +110,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Order status mix (all orders)'"
+                  "Value": "'Orders by status (all orders)'"
                 }
               }
             }

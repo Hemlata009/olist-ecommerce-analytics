@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "K9 On-Time Rate"
+                  "Property": "K9 On-Time Rate Trend"
                 }
               },
-              "queryRef": "_Measures.K9 On-Time Rate",
-              "nativeQueryRef": "K9 On-Time Rate"
+              "queryRef": "_Measures.K9 On-Time Rate Trend",
+              "nativeQueryRef": "K9 On-Time Rate Trend"
             }
           ]
         }
@@ -66,7 +66,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'On-time rate by purchase month (delivered orders)'"
+                  "Value": "'On-time rate by purchase month (delivered, complete months)'"
                 }
               }
             }
@@ -92,7 +92,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'On-time rate by purchase month (delivered orders)'"
+                  "Value": "'On-time rate by purchase month (delivered, complete months)'"
                 }
               }
             }

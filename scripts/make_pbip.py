@@ -64,6 +64,21 @@ def helper_csvs():
     counts = ce.measure.str.contains("Orders|Reviews|Customers [12]|Segment Customers") & ~ce.measure.str.contains("Rate|Share")
     money = ce.measure.isin(["K1 Revenue"])
     ce["tolerance"] = [0.0 if c else (0.01 if m else 1e-6) for c, m in zip(counts, money)]
+    # report-only helper measures, checked against saved analysis results (full precision)
+    rd = lambda f: pd.read_csv(RES / f)
+    mom = rd("eda_mom_growth.csv").set_index("year_month").iloc[:, -1]
+    low = rd("eda_lowest_scoring_categories_min200.csv").iloc[0]
+    late = rd("eda_late_by_seller_top15_by_count.csv").iloc[0]
+    top = rd("eda_category_share.csv").iloc[0]
+    ont = rd("eda_ontime_by_month.csv").set_index("year_month").ontime_rate
+    extra = [("K4 MoM Growth Latest", "none", float(mom["2018-08"]), 1e-9),
+             ("K1 Revenue Top 10 Category", "product_category_english = " + top.category, float(top.revenue), 0.01),
+             ("K17 Lowest Score Category", "product_category_english = " + low.category, float(low.avg_score), 1e-9),
+             ("Seller Late Orders 50+", "seller_id = " + late.seller_id, float(late.late_orders), 0),
+             ("K9 On-Time Rate Trend", "year_month = 2018-05", float(ont["2018-05"]), 1e-9)]
+    ex = pd.DataFrame(extra, columns=["measure", "filter_context", "expected_value", "tolerance"])
+    ex.insert(0, "check_id", range(len(ce) + 1, len(ce) + 1 + len(ex)))
+    ce = pd.concat([ce, ex], ignore_index=True)
     ce.to_csv(DATA / "check_expected.csv", index=False)
     return ce
 
@@ -340,16 +355,16 @@ def page_exec():
     p = Page("p1_exec", "Executive Overview")
     p.text("title", "Executive Overview", (20, 10, 600, 44))
     p.slicers()
-    p.cards([("K1 Revenue", "Revenue (BRL, delivered)"), ("K2 Orders", "Delivered orders"), ("K3 AOV", "Average order value"),
-             ("K4 MoM Growth Latest", "MoM revenue growth (latest complete month)"), ("K13 Avg Review Score", "Avg review score"), ("K9 On-Time Rate", "On-time rate")])
-    p.add("revMonth", "lineChart", (20, ROW2[0], 620, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K1 Revenue")]}, "Monthly revenue (BRL, delivered orders)")
-    p.add("ordMonth", "clusteredColumnChart", (660, ROW2[0], 600, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K2 Orders")]}, "Monthly delivered orders")
+    p.cards([("K1 Revenue", "Revenue (BRL)"), ("K2 Orders", "Delivered orders"), ("K3 AOV", "Average order value"),
+             ("K4 MoM Growth Latest", "MoM growth, latest month"), ("K13 Avg Review Score", "Avg review score"), ("K9 On-Time Rate", "On-time rate")])
+    p.add("revMonth", "lineChart", (20, ROW2[0], 620, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K1 Revenue Trend")]}, "Monthly revenue (BRL, delivered orders, complete months)")
+    p.add("ordMonth", "clusteredColumnChart", (660, ROW2[0], 600, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K2 Orders Trend")]}, "Monthly delivered orders (complete months)")
     p.add("topCat", "clusteredBarChart", (20, ROW3[0], 420, ROW3[1]), {"Category": [C("dim_product", "product_category_english")], "Y": [M("K1 Revenue Top 10 Category")], "Tooltips": [M("K5 Category Share")]},
           "Top 10 categories by revenue (BRL, delivered)", sort=(M("K1 Revenue Top 10 Category"), "Descending"))
     p.add("revState", "clusteredBarChart", (460, ROW3[0], 380, ROW3[1]), {"Category": [C("dim_customer", "customer_state")], "Y": [M("K1 Revenue")], "Tooltips": [M("K6 Region Share")]},
           "Revenue by customer state (BRL, delivered)", sort=(M("K1 Revenue"), "Descending"))
-    p.card("top10Share", "K7 Top10 Share", (860, ROW3[0], 400, 60), title="Top 10 sellers' share of revenue")
-    p.add("sellerCurve", "lineChart", (860, ROW3[0] + 68, 400, ROW3[1] - 68), {"Category": [C("dim_seller", "Revenue Rank")], "Y": [M("K7 Cumulative Share")]},
+    p.card("top10Share", "K7 Top10 Share", (860, ROW3[0], 400, 72), title="Top 10 sellers' share of revenue")
+    p.add("sellerCurve", "lineChart", (860, ROW3[0] + 80, 400, ROW3[1] - 80), {"Category": [C("dim_seller", "Revenue Rank")], "Y": [M("K7 Cumulative Share")]},
           "Seller concentration: cumulative revenue share by seller rank")
     return p
 
@@ -359,8 +374,8 @@ def page_ops():
     p.text("title", "Operations and Delivery", (20, 10, 600, 44))
     p.slicers()
     p.cards([("K8 Avg Delivery Days", "Avg delivery days"), ("K9 On-Time Rate", "On-time rate"), ("K10 Late Rate", "Late rate"),
-             ("K11 Avg Delay Days", "Avg delay of late orders (days)"), ("K12 Cancellation Rate", "Cancellation rate (all orders)"), ("K2 Orders", "Delivered orders")])
-    p.add("ontimeMonth", "lineChart", (20, ROW2[0], 620, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K9 On-Time Rate")]}, "On-time rate by purchase month (delivered orders)")
+             ("K11 Avg Delay Days", "Avg delay when late (days)"), ("K12 Cancellation Rate", "Cancellation rate"), ("K2 Orders", "Delivered orders")])
+    p.add("ontimeMonth", "lineChart", (20, ROW2[0], 620, ROW2[1]), {"Category": [C("dim_date", "year_month")], "Y": [M("K9 On-Time Rate Trend")]}, "On-time rate by purchase month (delivered, complete months)")
     p.add("deliveryHist", "clusteredColumnChart", (660, ROW2[0], 600, ROW2[1]), {"Category": [C("fact_orders", "Delivery Days Bin")], "Y": [M("Timed Orders")]},
           "Delivery time distribution (2-day bins, under 60 days)", sort=(C("fact_orders", "Delivery Days Bin"), "Ascending"))
     p.add("lateState", "clusteredBarChart", (20, ROW3[0], 400, ROW3[1]), {"Category": [C("dim_customer", "customer_state")], "Y": [M("K10 Late Rate")]},
@@ -368,7 +383,8 @@ def page_ops():
           objects={"dataPoint": [{"properties": {"fill": {"solid": {"color": lit("'#C0392B'")}}}}]})
     p.add("lateSellers", "tableEx", (440, ROW3[0], 440, ROW3[1]), {"Values": [C("dim_seller", "seller_id"), M("Seller Late Orders 50+"), M("Seller Timed Orders 50+"), M("Seller Late Rate 50+")]},
           "Sellers with most late orders (50+ timed orders)", sort=(M("Seller Late Orders 50+"), "Descending"))
-    p.add("statusMix", "donutChart", (900, ROW3[0], 360, 130), {"Category": [C("fact_orders", "order_status")], "Y": [M("All Orders")]}, "Order status mix (all orders)")
+    p.add("statusMix", "clusteredBarChart", (900, ROW3[0], 360, 130), {"Category": [C("fact_orders", "order_status")], "Y": [M("All Orders")]}, "Orders by status (all orders)",
+          sort=(M("All Orders"), "Descending"))
     p.add("sellerCard", "tableEx", (900, ROW3[0] + 140, 360, ROW3[1] - 140),
           {"Values": [C("dim_seller", "seller_id"), C("dim_seller", "seller_state"), M("Seller Orders"), M("Seller Cancellation Rate"), M("Seller Avg Delay Days")]},
           "Seller scorecard", sort=(M("Seller Orders"), "Descending"))
@@ -380,10 +396,13 @@ def page_cx():
     p.text("title", "Customer Experience", (20, 10, 600, 44))
     p.slicers()
     p.cards([("K13 Avg Review Score", "Avg review score"), ("K14 Low-Score Share", "Low-score share (1-2)"), ("K15 Repeat Rate", "Repeat rate"),
-             ("K13 Reviews", "Reviews"), ("K15 Customers 1+", "Customers with 1+ delivered order"), ("K15 Customers 2+", "Customers with 2+ delivered orders")])
+             ("K13 Reviews", "Reviews"), ("K15 Customers 1+", "Buying customers"), ("K15 Customers 2+", "Repeat customers")])
     p.add("scoreDist", "clusteredColumnChart", (20, ROW2[0], 300, ROW2[1]), {"Category": [C("fact_reviews", "review_score")], "Y": [M("K14 Score Share")]}, "Review score distribution",
           sort=(C("fact_reviews", "review_score"), "Ascending"))
-    p.add("scoreOutcome", "clusteredColumnChart", (340, ROW2[0], 300, ROW2[1]), {"Y": [M("K13 Avg Score On-Time"), M("K13 Avg Score Late")]}, "Avg score: on-time vs late delivery")
+    p.add("scoreOutcome", "clusteredColumnChart", (340, ROW2[0], 300, ROW2[1]), {"Y": [M("K13 Avg Score On-Time"), M("K13 Avg Score Late")]}, "Avg score: on-time (green) vs late (red)",
+          objects={"dataPoint": [{"properties": {"fill": {"solid": {"color": lit("'#2E8B57'")}}}, "selector": {"metadata": "_Measures.K13 Avg Score On-Time"}},
+                                 {"properties": {"fill": {"solid": {"color": lit("'#C0392B'")}}}, "selector": {"metadata": "_Measures.K13 Avg Score Late"}}],
+                   "labels": [{"properties": {"show": lit("true")}}]})
     p.add("scoreState", "clusteredBarChart", (660, ROW2[0], 300, ROW2[1]), {"Category": [C("dim_customer", "customer_state")], "Y": [M("K13 Avg Review Score")], "Tooltips": [M("K13 Reviews")]},
           "Avg review score by customer state", sort=(M("K13 Avg Review Score"), "Ascending"),
           objects={"valueAxis": [{"properties": {"start": lit("3D")}}]})
@@ -405,7 +424,7 @@ def page_cx():
 def page_check():
     p = Page("p4_check", "Check page", hidden=True)
     p.text("title", "Check page: DAX measures vs Python expected values (hidden before publishing)", (20, 10, 1000, 44), size="14pt")
-    p.card("notOk", "Checks Not OK", (1060, 6, 200, 60), title="Checks not OK (must be 0)")
+    p.card("notOk", "Checks Not OK", (1060, 2, 200, 70), title="Checks not OK (must be 0)")
     p.add("checks", "tableEx", (20, 76, 1240, 634), {"Values": [C("check_expected", "check_id"), C("check_expected", "measure"), C("check_expected", "filter_context"),
                                                               M("Check Expected"), M("Check Actual"), M("Check Difference"), M("Check Status")]},
           "Every row must read OK", sort=(C("check_expected", "check_id"), "Ascending"))

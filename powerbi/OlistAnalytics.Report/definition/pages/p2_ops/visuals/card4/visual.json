@@ -75,7 +75,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg delay of late orders (days)'"
+                  "Value": "'Avg delay when late (days)'"
                 }
               }
             },
@@ -108,7 +108,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg delay of late orders (days)'"
+                  "Value": "'Avg delay when late (days)'"
                 }
               }
             }

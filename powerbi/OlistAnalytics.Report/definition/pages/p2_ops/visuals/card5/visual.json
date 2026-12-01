@@ -75,7 +75,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cancellation rate (all orders)'"
+                  "Value": "'Cancellation rate'"
                 }
               }
             },
@@ -108,7 +108,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cancellation rate (all orders)'"
+                  "Value": "'Cancellation rate'"
                 }
               }
             }

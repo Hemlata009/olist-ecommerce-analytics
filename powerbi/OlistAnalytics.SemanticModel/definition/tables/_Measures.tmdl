@@ -335,6 +335,21 @@ table _Measures
 		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
 		lineageTag: 61affa98-8c14-530f-8dec-fe031c01505b
 
+	measure 'K1 Revenue Trend' = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K1 Revenue] )
+		formatString: R$ #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 5dbf96b8-76ab-5d36-ad99-f5cb18d61273
+
+	measure 'K2 Orders Trend' = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K2 Orders] )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: ffaeae24-3a39-5a25-b31b-3ceec53bb025
+
+	measure 'K9 On-Time Rate Trend' = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K9 On-Time Rate] )
+		formatString: 0.0%
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: ae4336e9-e38d-5696-973e-401c44d48b40
+
 	measure 'Check Actual' =
 			VAR checkId = SELECTEDVALUE ( check_expected[check_id] )
 			RETURN
@@ -385,7 +400,12 @@ table _Measures
 			    43, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Hibernating" ),
 			    44, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "New Customers" ),
 			    45, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Recent High-Value" ),
-			    46, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Repeat Lapsing" )
+			    46, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Repeat Lapsing" ),
+			    47, CALCULATE ( [K4 MoM Growth Latest], REMOVEFILTERS () ),
+			    48, CALCULATE ( [K1 Revenue Top 10 Category], REMOVEFILTERS (), dim_product[product_category_english] = "health_beauty" ),
+			    49, CALCULATE ( [K17 Lowest Score Category], REMOVEFILTERS (), dim_product[product_category_english] = "office_furniture" ),
+			    50, CALCULATE ( [Seller Late Orders 50+], REMOVEFILTERS (), dim_seller[seller_id] = "4a3ca9315b744ce9f8e9374361493884" ),
+			    51, CALCULATE ( [K9 On-Time Rate Trend], REMOVEFILTERS (), dim_date[year_month] = "2018-05" )
 			  )
 		formatString: 0.000000
 		displayFolder: Check page

@@ -13,9 +13,9 @@
     "dim_geography": 19177,
     "rfm_customer": 93358,
     "new_vs_repeat": 23,
-    "check_expected": 46
+    "check_expected": 51
   },
-  "checks": 46,
+  "checks": 51,
   "checks_not_ok": 0,
   "visual_queries": 46,
   "visual_queries_failed_or_empty": [],

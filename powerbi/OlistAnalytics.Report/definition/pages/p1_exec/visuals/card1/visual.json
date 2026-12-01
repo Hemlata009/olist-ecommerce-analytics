@@ -75,7 +75,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue (BRL, delivered)'"
+                  "Value": "'Revenue (BRL)'"
                 }
               }
             },
@@ -108,7 +108,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue (BRL, delivered)'"
+                  "Value": "'Revenue (BRL)'"
                 }
               }
             }

@@ -220,3 +220,10 @@ Repeat Customer Orders = SUM ( new_vs_repeat[repeat_customer_orders] )
 Seller Timed Orders 50+ = IF ( [Seller Timed Orders] >= 50, [Seller Timed Orders] )
 
 Seller Late Rate 50+ = IF ( [Seller Timed Orders] >= 50, [Seller Late Rate] )
+
+// Trend versions: blank for incomplete months (2016 and 2018-09/10 have too few orders), same rule as K4.
+K1 Revenue Trend = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K1 Revenue] )
+
+K2 Orders Trend = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K2 Orders] )
+
+K9 On-Time Rate Trend = IF ( SELECTEDVALUE ( dim_date[is_complete_month] ) = TRUE (), [K9 On-Time Rate] )

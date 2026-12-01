@@ -45,3 +45,8 @@ check_id,measure,filter_context,expected_value,tolerance
 44,K16 Segment Customers,segment = New Customers,21658.0,0.0
 45,K16 Segment Customers,segment = Recent High-Value,14481.0,0.0
 46,K16 Segment Customers,segment = Repeat Lapsing,1598.0,0.0
+47,K4 MoM Growth Latest,none,-0.0338460774152567,1e-09
+48,K1 Revenue Top 10 Category,product_category_english = health_beauty,1233131.72,0.01
+49,K17 Lowest Score Category,product_category_english = office_furniture,3.6183689627870153,1e-09
+50,Seller Late Orders 50+,seller_id = 4a3ca9315b744ce9f8e9374361493884,172.0,0.0
+51,K9 On-Time Rate Trend,year_month = 2018-05,0.9343606460216328,1e-09

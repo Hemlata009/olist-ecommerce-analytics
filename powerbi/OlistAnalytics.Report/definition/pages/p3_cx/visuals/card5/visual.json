@@ -75,7 +75,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Customers with 1+ delivered order'"
+                  "Value": "'Buying customers'"
                 }
               }
             },
@@ -108,7 +108,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Customers with 1+ delivered order'"
+                  "Value": "'Buying customers'"
                 }
               }
             }

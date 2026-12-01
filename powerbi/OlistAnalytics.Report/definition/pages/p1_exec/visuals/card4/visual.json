@@ -75,7 +75,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'MoM revenue growth (latest complete month)'"
+                  "Value": "'MoM growth, latest month'"
                 }
               }
             },
@@ -108,7 +108,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'MoM revenue growth (latest complete month)'"
+                  "Value": "'MoM growth, latest month'"
                 }
               }
             }
