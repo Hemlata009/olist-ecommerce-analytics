@@ -296,10 +296,16 @@ M = lambda name: {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"
 C = lambda t, c: {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}
 
 
+DISPLAY = {"K13 Avg Score On-Time": "On-time", "K13 Avg Score Late": "Late", "New Customer Orders": "New customers",
+           "Repeat Customer Orders": "Repeat customers"}  # legend labels without internal KPI codes
+
+
 def proj(field, active=False):
     k = "Measure" if "Measure" in field else "Column"
     ent, prop = field[k]["Expression"]["SourceRef"]["Entity"], field[k]["Property"]
     p = {"field": field, "queryRef": f"{ent}.{prop}", "nativeQueryRef": prop}
+    if prop in DISPLAY:
+        p["displayName"] = DISPLAY[prop]
     if active:
         p["active"] = True
     return p
@@ -345,10 +351,12 @@ class Page:
         self.visuals.append(v)
 
     def slicers(self):
-        self.add("slicerMonth", "slicer", (700, 2, 280, 60), {"Values": [C("dim_date", "month_start")]}, title="Purchase month",
-                 objects={"data": [{"properties": {"mode": s_lit("Between")}}], "header": [{"properties": {"show": lit("false")}}]}, sync="month_start")
-        self.add("slicerState", "slicer", (990, 2, 270, 60), {"Values": [C("dim_customer", "customer_state")]}, title="Customer state",
-                 objects={"data": [{"properties": {"mode": s_lit("Dropdown")}}], "header": [{"properties": {"show": lit("false")}}]}, sync="customer_state")
+        self.add("slicerMonth", "slicer", (700, 0, 280, 62), {"Values": [C("dim_date", "year_month")]}, title="Purchase month",
+                 objects={"data": [{"properties": {"mode": s_lit("Dropdown")}}], "header": [{"properties": {"show": lit("false")}}]}, sync="year_month",
+                 title_size="9D")
+        self.add("slicerState", "slicer", (990, 0, 270, 62), {"Values": [C("dim_customer", "customer_state")]}, title="Customer state",
+                 objects={"data": [{"properties": {"mode": s_lit("Dropdown")}}], "header": [{"properties": {"show": lit("false")}}]}, sync="customer_state",
+                 title_size="9D")
 
     def cards(self, measures):
         w, gap = 196, 12
@@ -371,8 +379,8 @@ def page_exec():
           "Top 10 categories by revenue (BRL, delivered)", sort=(M("K1 Revenue Top 10 Category"), "Descending"))
     p.add("revState", "clusteredBarChart", (460, ROW3[0], 380, ROW3[1]), {"Category": [C("dim_customer", "customer_state")], "Y": [M("K1 Revenue")], "Tooltips": [M("K6 Region Share")]},
           "Revenue by customer state (BRL, delivered)", sort=(M("K1 Revenue"), "Descending"))
-    p.card("top10Share", "K7 Top10 Share", (860, ROW3[0], 400, 72), title="Top 10 sellers' share of revenue")
-    p.add("sellerCurve", "lineChart", (860, ROW3[0] + 80, 400, ROW3[1] - 80), {"Category": [C("dim_seller", "Revenue Rank")], "Y": [M("K7 Cumulative Share")]},
+    p.card("top10Share", "K7 Top10 Share", (860, ROW3[0], 400, 86), title="Top 10 sellers' share of revenue")
+    p.add("sellerCurve", "lineChart", (860, ROW3[0] + 94, 400, ROW3[1] - 94), {"Category": [C("dim_seller", "Revenue Rank")], "Y": [M("K7 Cumulative Share")]},
           "Seller concentration: cumulative revenue share by seller rank")
     return p
 
@@ -391,9 +399,7 @@ def page_ops():
           objects={"dataPoint": [{"properties": {"fill": {"solid": {"color": lit("'#C0392B'")}}}}]})
     p.add("lateSellers", "tableEx", (440, ROW3[0], 440, ROW3[1]), {"Values": [C("dim_seller", "seller_id"), M("Seller Late Orders 50+"), M("Seller Timed Orders 50+"), M("Seller Late Rate 50+")]},
           "Sellers with most late orders (50+ timed orders)", sort=(M("Seller Late Orders 50+"), "Descending"))
-    p.add("statusMix", "clusteredBarChart", (900, ROW3[0], 360, 130), {"Category": [C("fact_orders", "order_status")], "Y": [M("All Orders")]}, "Orders by status (all orders)",
-          sort=(M("All Orders"), "Descending"))
-    p.add("sellerCard", "tableEx", (900, ROW3[0] + 140, 360, ROW3[1] - 140),
+    p.add("sellerCard", "tableEx", (900, ROW3[0], 360, ROW3[1]),
           {"Values": [C("dim_seller", "seller_id"), C("dim_seller", "seller_state"), M("Seller Orders"), M("Seller Cancellation Rate"), M("Seller Avg Delay Days")]},
           "Seller scorecard", sort=(M("Seller Orders"), "Descending"))
     return p
@@ -417,7 +423,7 @@ def page_cx():
     p.add("rfmSize", "clusteredBarChart", (980, ROW2[0], 280, ROW2[1]), {"Category": [C("rfm_customer", "segment")], "Y": [M("K16 Segment Customers")]},
           "RFM segment sizes (all customers, ignores slicers)", sort=(M("K16 Segment Customers"), "Descending"))
     p.add("rfmHeat", "pivotTable", (20, ROW3[0], 300, ROW3[1]), {"Rows": [C("rfm_customer", "r_score")], "Columns": [C("rfm_customer", "f_bucket")], "Values": [M("K16 Segment Customers")]},
-          "Recency (rows) vs frequency (columns): customers, ignores slicers", sort=(C("rfm_customer", "r_score"), "Descending"),
+          "Customers by recency (rows) and frequency", sort=(C("rfm_customer", "r_score"), "Descending"),
           objects={"values": [{"properties": {"backColor": {"solid": {"color": {"expr": {"FillRule": {
               "Input": M("K16 Segment Customers"),
               "FillRule": {"linearGradient2": {"min": {"color": {"Literal": {"Value": "'#FFFFFF'"}}}, "max": {"color": {"Literal": {"Value": "'#3B6FB6'"}}},

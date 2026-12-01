@@ -6,9 +6,11 @@ using System; using System.Runtime.InteropServices;
 public class W {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 }
 "@
+[void][W]::SetProcessDPIAware()  # real pixel size on scaled displays, otherwise the capture is cropped
 $p = Get-Process $Process | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
 if (-not $p) { throw "no window for $Process" }
 $r = New-Object W+RECT

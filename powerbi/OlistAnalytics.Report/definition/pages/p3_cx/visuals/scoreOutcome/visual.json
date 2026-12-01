@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.K13 Avg Score On-Time",
-              "nativeQueryRef": "K13 Avg Score On-Time"
+              "nativeQueryRef": "K13 Avg Score On-Time",
+              "displayName": "On-time"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "_Measures.K13 Avg Score Late",
-              "nativeQueryRef": "K13 Avg Score Late"
+              "nativeQueryRef": "K13 Avg Score Late",
+              "displayName": "Late"
             }
           ]
         }

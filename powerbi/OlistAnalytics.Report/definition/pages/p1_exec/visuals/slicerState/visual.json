@@ -3,9 +3,9 @@
   "name": "slicerState",
   "position": {
     "x": 990,
-    "y": 2,
+    "y": 0,
     "z": 2000,
-    "height": 60,
+    "height": 62,
     "width": 270,
     "tabOrder": 2000
   },
@@ -76,6 +76,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Customer state'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

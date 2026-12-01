@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Measures.New Customer Orders",
-              "nativeQueryRef": "New Customer Orders"
+              "nativeQueryRef": "New Customer Orders",
+              "displayName": "New customers"
             },
             {
               "field": {
@@ -60,7 +61,8 @@
                 }
               },
               "queryRef": "_Measures.Repeat Customer Orders",
-              "nativeQueryRef": "Repeat Customer Orders"
+              "nativeQueryRef": "Repeat Customer Orders",
+              "displayName": "Repeat customers"
             }
           ]
         }

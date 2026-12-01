@@ -3,9 +3,9 @@
   "name": "slicerMonth",
   "position": {
     "x": 700,
-    "y": 2,
+    "y": 0,
     "z": 1000,
-    "height": 60,
+    "height": 62,
     "width": 280,
     "tabOrder": 1000
   },
@@ -23,11 +23,11 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "month_start"
+                  "Property": "year_month"
                 }
               },
-              "queryRef": "dim_date.month_start",
-              "nativeQueryRef": "month_start"
+              "queryRef": "dim_date.year_month",
+              "nativeQueryRef": "year_month"
             }
           ]
         }
@@ -40,7 +40,7 @@
             "mode": {
               "expr": {
                 "Literal": {
-                  "Value": "'Between'"
+                  "Value": "'Dropdown'"
                 }
               }
             }
@@ -78,6 +78,13 @@
                   "Value": "'Purchase month'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
             }
           }
         }
@@ -110,7 +117,7 @@
       ]
     },
     "syncGroup": {
-      "groupName": "month_start",
+      "groupName": "year_month",
       "fieldChanges": true,
       "filterChanges": true
     }

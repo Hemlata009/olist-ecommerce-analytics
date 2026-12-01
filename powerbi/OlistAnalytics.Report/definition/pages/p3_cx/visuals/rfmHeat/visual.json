@@ -165,7 +165,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Recency (rows) vs frequency (columns): customers, ignores slicers'"
+                  "Value": "'Customers by recency (rows) and frequency'"
                 }
               }
             }
@@ -191,7 +191,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Recency (rows) vs frequency (columns): customers, ignores slicers'"
+                  "Value": "'Customers by recency (rows) and frequency'"
                 }
               }
             }
