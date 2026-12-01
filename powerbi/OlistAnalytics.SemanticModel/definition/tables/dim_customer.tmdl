@@ -1,0 +1,47 @@
+table dim_customer
+	lineageTag: 3f0e9100-39ca-5155-8c29-1467c295907d
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_id
+		lineageTag: a689bbed-68cf-54b0-89bd-972b24cfe96e
+
+	column customer_unique_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_unique_id
+		lineageTag: 0ff6b3a7-1f16-5979-b926-d153a57705cd
+
+	column customer_zip_code_prefix
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_zip_code_prefix
+		lineageTag: 75aa8e70-7af6-5795-a583-ce0610449beb
+
+	column customer_city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_city
+		lineageTag: 7f82e1cb-fe97-5c70-baa9-bc261e1ce239
+
+	column customer_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_state
+		lineageTag: 5e1e0ff9-c3b2-55c3-b43c-38f001ed991a
+
+	partition dim_customer = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", type text}, {"customer_unique_id", type text}, {"customer_zip_code_prefix", type text}, {"customer_city", type text}, {"customer_state", type text}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

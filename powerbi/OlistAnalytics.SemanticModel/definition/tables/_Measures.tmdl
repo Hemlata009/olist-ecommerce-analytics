@@ -1,0 +1,428 @@
+table _Measures
+	lineageTag: 3d3ab23b-560e-5dc2-aece-a7e91591b128
+
+	measure 'K1 Revenue' = CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" )
+		formatString: R$ #,0
+		displayFolder: A. Performance
+		lineageTag: 397a1f9f-d395-5429-bde8-30a2f3dfd9d4
+
+	measure 'K2 Orders' = CALCULATE ( DISTINCTCOUNT ( fact_orders[order_id] ), fact_orders[order_status] = "delivered" )
+		formatString: #,0
+		displayFolder: A. Performance
+		lineageTag: 36aa29bf-c1f2-5c8c-b8bb-b354b24d0b13
+
+	measure 'K3 AOV' = DIVIDE ( [K1 Revenue], [K2 Orders] )
+		formatString: R$ #,0.00
+		displayFolder: A. Performance
+		lineageTag: e66db415-74b5-5041-94b4-8f320312fa0a
+
+	measure 'K4 Prior Month Revenue' = CALCULATE ( [K1 Revenue], DATEADD ( dim_date[date], -1, MONTH ), dim_date[is_complete_month] = TRUE () )
+		formatString: R$ #,0
+		displayFolder: A. Performance
+		lineageTag: bd976a9f-e561-5cee-8621-9ded2159731c
+
+	measure 'K4 MoM Growth' =
+			IF (
+			    HASONEVALUE ( dim_date[year_month] ),
+			    VAR cur = CALCULATE ( [K1 Revenue], dim_date[is_complete_month] = TRUE () )
+			    VAR pr  = [K4 Prior Month Revenue]
+			    RETURN IF ( NOT ISBLANK ( cur ) && NOT ISBLANK ( pr ), DIVIDE ( cur - pr, pr ) )
+			)
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: a6655bfd-9357-5e76-84fa-4ae2abdeef6a
+
+	measure 'K5 Category Share' = DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_product[product_category_english] ) ) )
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: bcdfa8fc-cd48-50e4-95da-a71bc6d7bafb
+
+	measure 'K6 Region Share' = DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_customer[customer_state] ) ) )
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: 81721a24-9eab-54e8-adda-60975f0d9e8c
+
+	measure 'K7 Seller Share' = DIVIDE ( [K1 Revenue], CALCULATE ( [K1 Revenue], ALL ( dim_seller ) ) )
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: 52c2f81f-be80-56bc-95cf-cc475835fcf1
+
+	measure 'K7 Top10 Share' =
+			DIVIDE (
+			    CALCULATE ( [K1 Revenue], FILTER ( ALL ( dim_seller ), dim_seller[Revenue Rank] <= 10 ) ),
+			    CALCULATE ( [K1 Revenue], ALL ( dim_seller ) )
+			)
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: b9cae050-6c11-5adf-8f24-82d02f3c2433
+
+	measure 'K7 Cumulative Share' =
+			VAR rk = MAX ( dim_seller[Revenue Rank] )
+			RETURN DIVIDE (
+			    CALCULATE ( [K1 Revenue], FILTER ( ALL ( dim_seller ), dim_seller[Revenue Rank] <= rk ) ),
+			    CALCULATE ( [K1 Revenue], ALL ( dim_seller ) )
+			)
+		formatString: 0.0%
+		displayFolder: A. Performance
+		lineageTag: 9abe3fb3-9b1b-5ecf-9e10-5e6d8c791d8e
+
+	measure 'Timed Orders' =
+			CALCULATE (
+			    COUNTROWS ( fact_orders ),
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[delivery_days] ) )
+			)
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: ef7404de-b130-5547-990f-85ba515e4c0e
+
+	measure 'Late Orders' =
+			CALCULATE (
+			    COUNTROWS ( fact_orders ),
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+			)
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: 802ed62d-dcb6-5618-bfad-d3dda63ed58e
+
+	measure 'K8 Avg Delivery Days' = CALCULATE ( AVERAGE ( fact_orders[delivery_days] ), fact_orders[order_status] = "delivered" )
+		formatString: 0.0
+		displayFolder: B. Operations
+		lineageTag: ddeed3cd-e4f0-5690-948c-1e20dde9ef76
+
+	measure 'K8 Median Delivery Days' = CALCULATE ( MEDIAN ( fact_orders[delivery_days] ), fact_orders[order_status] = "delivered" )
+		formatString: 0.0
+		displayFolder: B. Operations
+		lineageTag: df476f4c-1cca-5df0-9741-fb64c84bd3f7
+
+	measure 'K9 On-Time Rate' = DIVIDE ( [Timed Orders] - [Late Orders], [Timed Orders] )
+		formatString: 0.0%
+		displayFolder: B. Operations
+		lineageTag: 14ba5198-1244-52c1-8ce4-253f407da8b4
+
+	measure 'K10 Late Rate' = DIVIDE ( [Late Orders], [Timed Orders] )
+		formatString: 0.0%
+		displayFolder: B. Operations
+		lineageTag: fc549277-56a5-5719-a131-c8abf11b2e8d
+
+	measure 'K11 Avg Delay Days' =
+			CALCULATE (
+			    AVERAGE ( fact_orders[days_vs_estimate] ),
+			    fact_orders[order_status] = "delivered",
+			    fact_orders[days_vs_estimate] > 0
+			)
+		formatString: 0.0
+		displayFolder: B. Operations
+		lineageTag: 4fafeb81-d1ec-5a24-8ce3-02cc9464f6aa
+
+	measure 'K12 Canceled Orders' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "canceled" )
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: a3771437-3a2f-52f8-8468-6ea5830df270
+
+	measure 'K12 Cancellation Rate' = DIVIDE ( [K12 Canceled Orders], COUNTROWS ( fact_orders ) )
+		formatString: 0.0%
+		displayFolder: B. Operations
+		lineageTag: 9ca0f4cc-c955-5938-a0bf-6310c38bbbb6
+
+	measure 'Seller Orders' = CALCULATE ( COUNTROWS ( fact_orders ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_orders[order_id] ) )
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: 0d333809-ce81-50d5-beab-c4e10633387f
+
+	measure 'Seller Canceled Orders' = CALCULATE ( [Seller Orders], fact_orders[order_status] = "canceled" )
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: 858d073a-7724-5844-95a7-f365a94dc54e
+
+	measure 'Seller Cancellation Rate' = DIVIDE ( [Seller Canceled Orders], [Seller Orders] )
+		formatString: 0.0%
+		displayFolder: B. Operations
+		lineageTag: 022f304b-5fac-5889-976d-55a8bd4601ac
+
+	measure 'Seller Timed Orders' =
+			CALCULATE (
+			    [Seller Orders],
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[delivery_days] ) )
+			)
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: 15cb65ae-10df-5f50-8ed8-69b00698e8f4
+
+	measure 'Seller Late Orders' =
+			CALCULATE (
+			    [Seller Orders],
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+			)
+		formatString: #,0
+		displayFolder: B. Operations
+		lineageTag: 6e3ddb7c-45ed-564f-9e63-7aa08e4d21ae
+
+	measure 'Seller Late Rate' = DIVIDE ( [Seller Late Orders], [Seller Timed Orders] )
+		formatString: 0.0%
+		displayFolder: B. Operations
+		lineageTag: 6a994ca3-58fe-5a19-bde1-14546239b65d
+
+	measure 'Seller Avg Delay Days' =
+			CALCULATE (
+			    AVERAGE ( fact_orders[days_vs_estimate] ),
+			    TREATAS ( VALUES ( fact_order_items[order_id] ), fact_orders[order_id] ),
+			    fact_orders[order_status] = "delivered",
+			    fact_orders[days_vs_estimate] > 0
+			)
+		formatString: 0.0
+		displayFolder: B. Operations
+		lineageTag: 3b4b4edf-ef1f-589c-9ff4-b5efe67516e7
+
+	measure 'K13 Avg Review Score' = AVERAGE ( fact_reviews[review_score] )
+		formatString: 0.00
+		displayFolder: C. Customer
+		lineageTag: 81187b1f-dfc2-5406-9eee-af6c118fee59
+
+	measure 'K13 Reviews' = COUNTROWS ( fact_reviews )
+		formatString: #,0
+		displayFolder: C. Customer
+		lineageTag: 037f665e-1d03-5a35-be3f-0f8f31897ba8
+
+	measure 'K13 Avg Score On-Time' =
+			CALCULATE (
+			    [K13 Avg Review Score],
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] <= 0 )
+			)
+		formatString: 0.00
+		displayFolder: C. Customer
+		lineageTag: cbaae103-2540-536f-830c-386e2b754043
+
+	measure 'K13 Avg Score Late' =
+			CALCULATE (
+			    [K13 Avg Review Score],
+			    fact_orders[order_status] = "delivered",
+			    FILTER ( fact_orders, NOT ISBLANK ( fact_orders[days_vs_estimate] ) && fact_orders[days_vs_estimate] > 0 )
+			)
+		formatString: 0.00
+		displayFolder: C. Customer
+		lineageTag: 1d23991c-6af1-5f48-a206-94b8c88c2526
+
+	measure 'K14 Low-Score Share' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_reviews ), fact_reviews[review_score] <= 2 ), COUNTROWS ( fact_reviews ) )
+		formatString: 0.0%
+		displayFolder: C. Customer
+		lineageTag: d0090613-1f46-5109-8b70-ea69c6fca0dd
+
+	measure 'K14 Score Share' = DIVIDE ( COUNTROWS ( fact_reviews ), CALCULATE ( COUNTROWS ( fact_reviews ), ALL ( fact_reviews[review_score] ) ) )
+		formatString: 0.0%
+		displayFolder: C. Customer
+		lineageTag: 1e8f4b2e-3947-5051-803e-02fa207c23ef
+
+	measure 'K15 Customers 1+' =
+			SUMX (
+			    VALUES ( dim_customer[customer_unique_id] ),
+			    IF ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "delivered" ) >= 1, 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: C. Customer
+		lineageTag: 55042a23-6a1e-50fc-9086-c24b002cc7a1
+
+	measure 'K15 Customers 2+' =
+			SUMX (
+			    VALUES ( dim_customer[customer_unique_id] ),
+			    IF ( CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[order_status] = "delivered" ) >= 2, 1, 0 )
+			)
+		formatString: #,0
+		displayFolder: C. Customer
+		lineageTag: 46cf4880-f7c5-512d-ada7-6acba5eb0e97
+
+	measure 'K15 Repeat Rate' = DIVIDE ( [K15 Customers 2+], [K15 Customers 1+] )
+		formatString: 0.0%
+		displayFolder: C. Customer
+		lineageTag: 568e2e57-7969-55c4-ba99-d0556b86c857
+
+	measure 'K16 Segment Customers' = COUNTROWS ( rfm_customer )
+		formatString: #,0
+		displayFolder: C. Customer
+		lineageTag: 83dd5da1-188f-54c3-8bf7-3ad389edad5d
+
+	measure 'K16 Segment Revenue' = SUM ( rfm_customer[monetary] )
+		formatString: R$ #,0
+		displayFolder: C. Customer
+		lineageTag: 7293dc61-c8e4-5f38-b27a-513f8002ab25
+
+	measure 'K17 Category Avg Score' =
+			CALCULATE (
+			    AVERAGE ( fact_reviews[review_score] ),
+			    TREATAS ( VALUES ( fact_order_items[order_id] ), fact_reviews[order_id] )
+			)
+		formatString: 0.00
+		displayFolder: C. Customer
+		lineageTag: b16ed6ad-ed52-5ff0-b26b-dbcba9872f01
+
+	measure 'K17 Category Reviews' = CALCULATE ( COUNTROWS ( fact_reviews ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_reviews[order_id] ) )
+		formatString: #,0
+		displayFolder: C. Customer
+		lineageTag: 473313d2-b635-545c-8e7c-981d31c6c602
+
+	measure 'All Orders' = COUNTROWS ( fact_orders )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: f5d1a258-ffc8-5e2d-8033-ee3ad566a74e
+
+	measure 'K4 MoM Growth Latest' =
+			VAR lastMonth = CALCULATE ( MAX ( dim_date[year_month] ), dim_date[is_complete_month] = TRUE () )
+			RETURN CALCULATE ( [K4 MoM Growth], dim_date[year_month] = lastMonth )
+		formatString: 0.0%
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 955fc5d0-8a97-5826-80f4-c5242230cf3f
+
+	measure 'K1 Revenue Top 10 Category' =
+			IF (
+			    RANKX ( ALLSELECTED ( dim_product[product_category_english] ), [K1 Revenue], , DESC, SKIP ) <= 10,
+			    [K1 Revenue]
+			)
+		formatString: R$ #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 5dc43043-6987-517a-ac36-f10a6a4c21ef
+
+	measure 'K17 Lowest Score Category' =
+			VAR minReviews = 200
+			VAR eligible =
+			    FILTER ( ALLSELECTED ( dim_product[product_category_english] ), [K17 Category Reviews] >= minReviews )
+			VAR cur = [K17 Category Avg Score]
+			RETURN
+			    IF (
+			        [K17 Category Reviews] >= minReviews
+			            && COUNTROWS ( FILTER ( eligible, [K17 Category Avg Score] < cur ) ) < 10,
+			        cur
+			    )
+		formatString: 0.00
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 6b1e1b87-7eea-56ea-af06-d518e24f7c6b
+
+	measure 'Seller Late Orders 50+' = IF ( [Seller Timed Orders] >= 50, [Seller Late Orders] )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: d78d3e00-fec5-5eb6-8ce5-cb5ae2f29f07
+
+	measure 'Avg Days vs Estimate by Score' =
+			CALCULATE (
+			    AVERAGE ( fact_orders[days_vs_estimate] ),
+			    TREATAS ( VALUES ( fact_reviews[order_id] ), fact_orders[order_id] ),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: 0.00
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: b331a28a-fc34-5924-9174-9d3a82956ec3
+
+	measure 'New Customer Orders' = SUM ( new_vs_repeat[new_customer_orders] )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 3fadcc33-b7ab-5258-81dc-1d3cb8e7ac7a
+
+	measure 'Repeat Customer Orders' = SUM ( new_vs_repeat[repeat_customer_orders] )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 2e4e38aa-209f-52a4-a6a3-85ecc5c2fffd
+
+	measure 'Seller Timed Orders 50+' = IF ( [Seller Timed Orders] >= 50, [Seller Timed Orders] )
+		formatString: #,0
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 1c91b0b7-871b-5fc4-aff2-986f2dc2cfa5
+
+	measure 'Seller Late Rate 50+' = IF ( [Seller Timed Orders] >= 50, [Seller Late Rate] )
+		formatString: 0.0%
+		displayFolder: Report helpers (used by the PBIP report; built by scripts/make_pbip.py)
+		lineageTag: 61affa98-8c14-530f-8dec-fe031c01505b
+
+	measure 'Check Actual' =
+			VAR checkId = SELECTEDVALUE ( check_expected[check_id] )
+			RETURN
+			  SWITCH (
+			    checkId,
+			    1, CALCULATE ( [K1 Revenue], REMOVEFILTERS () ),
+			    2, CALCULATE ( [K2 Orders], REMOVEFILTERS () ),
+			    3, CALCULATE ( [K3 AOV], REMOVEFILTERS () ),
+			    4, CALCULATE ( [K7 Top10 Share], REMOVEFILTERS () ),
+			    5, CALCULATE ( [K8 Avg Delivery Days], REMOVEFILTERS () ),
+			    6, CALCULATE ( [K8 Median Delivery Days], REMOVEFILTERS () ),
+			    7, CALCULATE ( [Timed Orders], REMOVEFILTERS () ),
+			    8, CALCULATE ( [K9 On-Time Rate], REMOVEFILTERS () ),
+			    9, CALCULATE ( [K10 Late Rate], REMOVEFILTERS () ),
+			    10, CALCULATE ( [Late Orders], REMOVEFILTERS () ),
+			    11, CALCULATE ( [K11 Avg Delay Days], REMOVEFILTERS () ),
+			    12, CALCULATE ( [K12 Canceled Orders], REMOVEFILTERS () ),
+			    13, CALCULATE ( [K12 Cancellation Rate], REMOVEFILTERS () ),
+			    14, CALCULATE ( [K13 Avg Review Score], REMOVEFILTERS () ),
+			    15, CALCULATE ( [K13 Reviews], REMOVEFILTERS () ),
+			    16, CALCULATE ( [K14 Low-Score Share], REMOVEFILTERS () ),
+			    17, CALCULATE ( [K15 Customers 1+], REMOVEFILTERS () ),
+			    18, CALCULATE ( [K15 Customers 2+], REMOVEFILTERS () ),
+			    19, CALCULATE ( [K15 Repeat Rate], REMOVEFILTERS () ),
+			    20, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_customer[customer_state] = "SP" ),
+			    21, CALCULATE ( [K6 Region Share], REMOVEFILTERS (), dim_customer[customer_state] = "SP" ),
+			    22, CALCULATE ( [K10 Late Rate], REMOVEFILTERS (), dim_customer[customer_state] = "SP" ),
+			    23, CALCULATE ( [K13 Avg Review Score], REMOVEFILTERS (), dim_customer[customer_state] = "SP" ),
+			    24, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_customer[customer_state] = "RJ" ),
+			    25, CALCULATE ( [K6 Region Share], REMOVEFILTERS (), dim_customer[customer_state] = "RJ" ),
+			    26, CALCULATE ( [K10 Late Rate], REMOVEFILTERS (), dim_customer[customer_state] = "RJ" ),
+			    27, CALCULATE ( [K13 Avg Review Score], REMOVEFILTERS (), dim_customer[customer_state] = "RJ" ),
+			    28, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_customer[customer_state] = "BA" ),
+			    29, CALCULATE ( [K6 Region Share], REMOVEFILTERS (), dim_customer[customer_state] = "BA" ),
+			    30, CALCULATE ( [K10 Late Rate], REMOVEFILTERS (), dim_customer[customer_state] = "BA" ),
+			    31, CALCULATE ( [K13 Avg Review Score], REMOVEFILTERS (), dim_customer[customer_state] = "BA" ),
+			    32, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_date[year_month] = "2017-11" ),
+			    33, CALCULATE ( [K4 MoM Growth], REMOVEFILTERS (), dim_date[year_month] = "2017-11" ),
+			    34, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_date[year_month] = "2018-05" ),
+			    35, CALCULATE ( [K4 MoM Growth], REMOVEFILTERS (), dim_date[year_month] = "2018-05" ),
+			    36, CALCULATE ( [K5 Category Share], REMOVEFILTERS (), dim_product[product_category_english] = "health_beauty" ),
+			    37, CALCULATE ( [K1 Revenue], REMOVEFILTERS (), dim_seller[seller_id] = "4869f7a5dfa277a7dca6462dcf3b52b2" ),
+			    38, CALCULATE ( [K7 Cumulative Share], REMOVEFILTERS (), dim_seller[seller_id] = "4869f7a5dfa277a7dca6462dcf3b52b2" ),
+			    39, CALCULATE ( [K13 Avg Score Late], REMOVEFILTERS () ),
+			    40, CALCULATE ( [K13 Avg Score On-Time], REMOVEFILTERS () ),
+			    41, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "At-Risk High-Value" ),
+			    42, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Champions" ),
+			    43, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Hibernating" ),
+			    44, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "New Customers" ),
+			    45, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Recent High-Value" ),
+			    46, CALCULATE ( [K16 Segment Customers], REMOVEFILTERS (), rfm_customer[segment] = "Repeat Lapsing" )
+			  )
+		formatString: 0.000000
+		displayFolder: Check page
+		lineageTag: c1ddbbf4-66c6-57b2-b486-bb27eb97db67
+
+	measure 'Check Expected' = SELECTEDVALUE ( check_expected[expected_value] )
+		formatString: 0.000000
+		displayFolder: Check page
+		lineageTag: 3959af73-10a1-5c0b-962e-aeb455486047
+
+	measure 'Check Difference' = [Check Actual] - [Check Expected]
+		formatString: 0.000000
+		displayFolder: Check page
+		lineageTag: f559f289-1f93-592a-a8bd-877a3093b181
+
+	measure 'Check Status' = IF ( ISBLANK ( [Check Actual] ), "MISSING", IF ( ABS ( [Check Difference] ) <= SELECTEDVALUE ( check_expected[tolerance] ) + 1E-9, "OK", "CHECK" ) )
+		displayFolder: Check page
+		lineageTag: 5349062b-e2d6-54fd-8518-47e819ecc379
+
+	measure 'Checks Not OK' = COUNTROWS ( FILTER ( VALUES ( check_expected[check_id] ), [Check Status] <> "OK" ) ) + 0
+		formatString: #,0
+		displayFolder: Check page
+		lineageTag: 8d38ac3f-f32e-5356-8dd1-da1174b71488
+
+	column Value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Value
+		lineageTag: bc2dfc7d-20dd-5266-a640-c200a9f7500b
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+			    Source = #table(type table [Value = text], {})
+			in
+			    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,23 @@
+{
+  "engine": "Power BI Desktop local Analysis Services via ADOMD.NET",
+  "refreshed": true,
+  "row_counts": {
+    "fact_orders": 99441,
+    "fact_order_items": 112650,
+    "fact_payments": 103886,
+    "fact_reviews": 98673,
+    "dim_customer": 99441,
+    "dim_seller": 3095,
+    "dim_product": 32951,
+    "dim_date": 852,
+    "dim_geography": 19177,
+    "rfm_customer": 93358,
+    "new_vs_repeat": 23,
+    "check_expected": 46
+  },
+  "checks": 46,
+  "checks_not_ok": 0,
+  "visual_queries": 46,
+  "visual_queries_failed_or_empty": [],
+  "bad_checks": []
+}

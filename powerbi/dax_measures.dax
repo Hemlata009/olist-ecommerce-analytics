@@ -9,9 +9,9 @@
 //     ROUND ( CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" ), 2 )
 // dim_seller[Revenue Rank] =
 //     VAR r  = dim_seller[Seller Revenue]
-//     VAR id = dim_seller[seller_id]
+//     VAR sid = dim_seller[seller_id]
 //     RETURN COUNTROWS ( FILTER ( dim_seller, dim_seller[Seller Revenue] > r
-//                                 || ( dim_seller[Seller Revenue] = r && dim_seller[seller_id] < id ) ) ) + 1
+//                                 || ( dim_seller[Seller Revenue] = r && dim_seller[seller_id] < sid ) ) ) + 1
 
 // ---------- A. Performance ----------
 K1 Revenue = CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" )
@@ -174,3 +174,49 @@ CALCULATE (
 
 K17 Category Reviews =
 CALCULATE ( COUNTROWS ( fact_reviews ), TREATAS ( VALUES ( fact_order_items[order_id] ), fact_reviews[order_id] ) )
+
+// ---------- Report helpers (used by the PBIP report; built by scripts/make_pbip.py) ----------
+// Every visual uses an explicit measure (the model discourages implicit measures).
+// fact_orders[Delivery Days Bin] is a calculated column for the delivery-time histogram:
+// fact_orders[Delivery Days Bin] =
+//     IF ( NOT ISBLANK ( fact_orders[delivery_days] ) && fact_orders[delivery_days] < 60, FLOOR ( fact_orders[delivery_days], 2 ) )
+All Orders = COUNTROWS ( fact_orders )
+
+K4 MoM Growth Latest =
+VAR lastMonth = CALCULATE ( MAX ( dim_date[year_month] ), dim_date[is_complete_month] = TRUE () )
+RETURN CALCULATE ( [K4 MoM Growth], dim_date[year_month] = lastMonth )
+
+K1 Revenue Top 10 Category =
+IF (
+    RANKX ( ALLSELECTED ( dim_product[product_category_english] ), [K1 Revenue], , DESC, SKIP ) <= 10,
+    [K1 Revenue]
+)
+
+K17 Lowest Score Category =
+VAR minReviews = 200
+VAR eligible =
+    FILTER ( ALLSELECTED ( dim_product[product_category_english] ), [K17 Category Reviews] >= minReviews )
+VAR cur = [K17 Category Avg Score]
+RETURN
+    IF (
+        [K17 Category Reviews] >= minReviews
+            && COUNTROWS ( FILTER ( eligible, [K17 Category Avg Score] < cur ) ) < 10,
+        cur
+    )
+
+Seller Late Orders 50+ = IF ( [Seller Timed Orders] >= 50, [Seller Late Orders] )
+
+Avg Days vs Estimate by Score =
+CALCULATE (
+    AVERAGE ( fact_orders[days_vs_estimate] ),
+    TREATAS ( VALUES ( fact_reviews[order_id] ), fact_orders[order_id] ),
+    fact_orders[order_status] = "delivered"
+)
+
+New Customer Orders = SUM ( new_vs_repeat[new_customer_orders] )
+
+Repeat Customer Orders = SUM ( new_vs_repeat[repeat_customer_orders] )
+
+Seller Timed Orders 50+ = IF ( [Seller Timed Orders] >= 50, [Seller Timed Orders] )
+
+Seller Late Rate 50+ = IF ( [Seller Timed Orders] >= 50, [Seller Late Rate] )

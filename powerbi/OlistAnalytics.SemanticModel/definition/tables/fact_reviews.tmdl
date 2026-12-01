@@ -1,0 +1,64 @@
+table fact_reviews
+	lineageTag: 43e3b7a9-8787-5fc8-800a-9ad1f510b449
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: order_id
+		lineageTag: 5efbca15-fbc8-5b16-a3f4-ed43b94dd9ed
+
+	column review_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: review_id
+		lineageTag: 8a950f71-e351-54d2-96ec-e48f9cbbeaf1
+
+	column review_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+		lineageTag: 86ad629a-9165-5686-9689-df717d098782
+
+	column has_comment_title
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_comment_title
+		lineageTag: 9abdbfc3-9dcc-5ebc-bd43-f987fbddf713
+
+	column has_comment_message
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_comment_message
+		lineageTag: 373fb521-6a79-5631-a95e-7e680bf0882c
+
+	column review_creation_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: review_creation_ts
+		lineageTag: bfd845c3-5880-5f89-a181-6441b0c5a53d
+
+	column review_answer_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: review_answer_ts
+		lineageTag: efbb1486-1111-59b5-af05-e7996ba1beae
+
+	column reviews_for_order
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: reviews_for_order
+		lineageTag: e46c5bec-a9e9-5827-b0c9-daab601a002d
+
+	partition fact_reviews = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "fact_reviews.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"review_id", type text}, {"review_score", Int64.Type}, {"has_comment_title", type logical}, {"has_comment_message", type logical}, {"review_creation_ts", type datetime}, {"review_answer_ts", type datetime}, {"reviews_for_order", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,32 @@
+table new_vs_repeat
+	lineageTag: 49a09e83-2239-586f-a9d6-1b7a351a69af
+
+	column year_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_month
+		lineageTag: bf46712f-1854-5a93-97dd-b996eaf52073
+
+	column new_customer_orders
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: new_customer_orders
+		lineageTag: 416078d9-afd2-5572-a66d-0fbe033a3c4b
+
+	column repeat_customer_orders
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: repeat_customer_orders
+		lineageTag: 6ade8f0a-55ca-5df8-95b5-451cd1c4315d
+
+	partition new_vs_repeat = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "new_vs_repeat.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"year_month", type text}, {"new_customer_orders", Int64.Type}, {"repeat_customer_orders", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

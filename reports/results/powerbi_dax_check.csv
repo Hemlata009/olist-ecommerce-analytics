@@ -1,0 +1,47 @@
+check_id,measure,filter_context,expected_value,tolerance,actual,status
+1,K1 Revenue,none,13221498.11,0.01,13221498.110000039,OK
+2,K2 Orders,none,96478.0,0.0,96478.0,OK
+3,K3 AOV,none,137.041586,1e-06,137.0415857501196,OK
+4,K7 Top10 Share,none,0.132723,1e-06,0.132723234946633,OK
+5,K8 Avg Delivery Days,none,12.558217,1e-06,12.558217097025008,OK
+6,K8 Median Delivery Days,none,10.217477,1e-06,10.217476999999999,OK
+7,Timed Orders,none,96470.0,0.0,96470.0,OK
+8,K9 On-Time Rate,none,0.932269,1e-06,0.9322690992018244,OK
+9,K10 Late Rate,none,0.067731,1e-06,0.06773090079817559,OK
+10,Late Orders,none,6534.0,0.0,6534.0,OK
+11,K11 Avg Delay Days,none,10.620141,1e-06,10.620140801958984,OK
+12,K12 Canceled Orders,none,625.0,0.0,625.0,OK
+13,K12 Cancellation Rate,none,0.006285,1e-06,0.006285133898492574,OK
+14,K13 Avg Review Score,none,4.086386,1e-06,4.086386346822333,OK
+15,K13 Reviews,none,98673.0,0.0,98673.0,OK
+16,K14 Low-Score Share,none,0.146889,1e-06,0.1468892199487195,OK
+17,K15 Customers 1+,none,93358.0,0.0,93358.0,OK
+18,K15 Customers 2+,none,2801.0,0.0,2801.0,OK
+19,K15 Repeat Rate,none,0.030003,1e-06,0.03000278497825575,OK
+20,K1 Revenue,customer_state = SP,5067633.16,0.01,5067633.159999976,OK
+21,K6 Region Share,customer_state = SP,0.383287,1e-06,0.3832873640973474,OK
+22,K10 Late Rate,customer_state = SP,0.044945,1e-06,0.044944930113103174,OK
+23,K13 Avg Review Score,customer_state = SP,4.173298,1e-06,4.173297646604938,OK
+24,K1 Revenue,customer_state = RJ,1759651.13,0.01,1759651.1300000008,OK
+25,K6 Region Share,customer_state = RJ,0.13309,1e-06,0.13309014722538093,OK
+26,K10 Late Rate,customer_state = RJ,0.121053,1e-06,0.12105263157894737,OK
+27,K13 Avg Review Score,customer_state = RJ,3.877434,1e-06,3.877433593442106,OK
+28,K1 Revenue,customer_state = BA,493584.14,0.01,493584.13999999966,OK
+29,K6 Region Share,customer_state = BA,0.037332,1e-06,0.037331937416886125,OK
+30,K10 Late Rate,customer_state = BA,0.121622,1e-06,0.12162162162162163,OK
+31,K13 Avg Review Score,customer_state = BA,3.861677,1e-06,3.8616766467065866,OK
+32,K1 Revenue,year_month = 2017-11,987765.37,0.01,987765.3699999991,OK
+33,K4 MoM Growth,year_month = 2017-11,0.523747,1e-06,0.523746935295484,OK
+34,K1 Revenue,year_month = 2018-05,977544.69,0.01,977544.6899999997,OK
+35,K4 MoM Growth,year_month = 2018-05,0.00412,1e-06,0.004119629750201911,OK
+36,K5 Category Share,product_category_english = health_beauty,0.093267,1e-06,0.09326717061414738,OK
+37,K1 Revenue,seller_id = 4869f7a5dfa277a7dca6462dcf3b52b2,226987.93,0.01,226987.92999999842,OK
+38,K7 Cumulative Share,seller_id = 4869f7a5dfa277a7dca6462dcf3b52b2,0.017168,1e-06,0.017168094576840487,OK
+39,K13 Avg Score Late,none,2.270491,1e-06,2.270490518727472,OK
+40,K13 Avg Score On-Time,none,4.290386,1e-06,4.290386055923885,OK
+41,K16 Segment Customers,segment = At-Risk High-Value,20725.0,0.0,20725.0,OK
+42,K16 Segment Customers,segment = Champions,1203.0,0.0,1203.0,OK
+43,K16 Segment Customers,segment = Hibernating,33693.0,0.0,33693.0,OK
+44,K16 Segment Customers,segment = New Customers,21658.0,0.0,21658.0,OK
+45,K16 Segment Customers,segment = Recent High-Value,14481.0,0.0,14481.0,OK
+46,K16 Segment Customers,segment = Repeat Lapsing,1598.0,0.0,1598.0,OK

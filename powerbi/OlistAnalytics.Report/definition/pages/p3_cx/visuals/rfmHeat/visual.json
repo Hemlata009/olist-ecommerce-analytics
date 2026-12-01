@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "rfmHeat",
+  "position": {
+    "x": 20,
+    "y": 432,
+    "z": 13000,
+    "height": 278,
+    "width": 300,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rfm_customer"
+                    }
+                  },
+                  "Property": "r_score"
+                }
+              },
+              "queryRef": "rfm_customer.r_score",
+              "nativeQueryRef": "r_score",
+              "active": true
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rfm_customer"
+                    }
+                  },
+                  "Property": "f_bucket"
+                }
+              },
+              "queryRef": "rfm_customer.f_bucket",
+              "nativeQueryRef": "f_bucket"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "K16 Segment Customers"
+                }
+              },
+              "queryRef": "_Measures.K16 Segment Customers",
+              "nativeQueryRef": "K16 Segment Customers"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "rfm_customer"
+                  }
+                },
+                "Property": "r_score"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recency (rows) vs frequency (columns): customers, ignores slicers'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recency (rows) vs frequency (columns): customers, ignores slicers'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+table dim_geography
+	lineageTag: 125eac82-aef4-5c60-95d4-658e94a9ea9d
+
+	column zip_code_prefix
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: zip_code_prefix
+		lineageTag: a6aa3246-9b39-5b2b-8b5f-6b2b323e74e1
+
+	column lat
+		dataType: double
+		summarizeBy: none
+		sourceColumn: lat
+		lineageTag: c1247914-1257-5fcf-b981-ab720fc6b662
+
+	column lng
+		dataType: double
+		summarizeBy: none
+		sourceColumn: lng
+		lineageTag: 4163f359-2f1c-59f3-9a9d-ff6a132a2c86
+
+	column geo_points
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: geo_points
+		lineageTag: 6dbdfd88-7d51-5d5c-9c05-6c9aeedf2787
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+		lineageTag: ba9e9b3f-8eb4-5584-a1ff-9cbbcb4bc943
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+		lineageTag: b2ba8a8d-5484-5f37-82a6-285510e73091
+
+	partition dim_geography = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "dim_geography.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"zip_code_prefix", type text}, {"lat", type number}, {"lng", type number}, {"geo_points", Int64.Type}, {"city", type text}, {"state", type text}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

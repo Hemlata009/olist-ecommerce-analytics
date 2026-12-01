@@ -18,6 +18,10 @@ COM drives Microsoft Excel itself, so the workbook formulas are now verified by 
 - Excel: `scripts/excel_pivots.py` adds P1 to P6 and a live `Pivot_Checks` sheet (GETPIVOTDATA vs KPI sheet and saved results). Full recalculation in Excel 16: 211 status cells, 0 not OK (`reports/results/excel_verification.json`).
 - Workbook grew from 10.5 MB to about 22 MB because the three pivot caches are saved with data (kept so pivots work without a refresh).
 
+- Power BI: `scripts/make_pbip.py` generates `powerbi/OlistAnalytics.pbip` (TMDL model: 13 tables, 54 measures, 12 relationships; PBIR report: 4 pages, 50 visuals). `scripts/validate_pbip.py` checks every report JSON file against Microsoft's published schemas and parses the model with Microsoft's TmdlSerializer. `scripts/pbi_verify.py` refreshes the model inside Power BI Desktop and runs DAX through ADOMD.NET: 46 of 46 check-page rows OK, row counts match, every visual query runs.
+- Bug found by the real DAX engine: `VAR id` in `dim_seller[Revenue Rank]` (from `dax_measures.dax`) does not parse because `id` is reserved in DAX. The Python replica could not catch this. Renamed to `sid`.
+- Report design choices: every visual uses an explicit measure (implicit measures are discouraged in the model); Top 10 / Bottom 10 / 50+ order filters are measures, not visual filters, so they are visible in DAX and testable; the check page computes every expected value with one generated `[Check Actual]` SWITCH measure.
+
 ## Next steps
 - Power BI PBIP build and DAX check against `powerbi/check_page_expected_values.csv`.
 - `decigraph confirm` stays with the owner.

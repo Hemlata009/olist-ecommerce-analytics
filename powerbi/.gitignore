@@ -1,0 +1,4 @@
+# Power BI Desktop local files (data cache and per-user settings) and the downloaded JSON schema cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.schema_cache/

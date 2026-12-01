@@ -1,0 +1,45 @@
+table fact_payments
+	lineageTag: d4e6b6db-fce7-5506-9958-616b22850515
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: order_id
+		lineageTag: caf8a882-a1d8-59cf-b468-ebec93afdd9b
+
+	column payment_sequential
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_sequential
+		lineageTag: aa6bf80b-f0c4-57e1-8790-490e8debed59
+
+	column payment_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_type
+		lineageTag: 5210ecab-a57a-54eb-bf24-88ecf5f8455a
+
+	column payment_installments
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_installments
+		lineageTag: d168ffcf-d0e0-5223-8f4c-d0dca4fb1110
+
+	column payment_value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: payment_value
+		lineageTag: e20ab132-0903-5688-8c45-d09b3b5b013c
+
+	partition fact_payments = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "fact_payments.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"payment_sequential", Int64.Type}, {"payment_type", type text}, {"payment_installments", Int64.Type}, {"payment_value", type number}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,63 @@
+table rfm_customer
+	lineageTag: d5207117-a3fe-5c49-8710-f8132a833148
+
+	column customer_unique_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_unique_id
+		lineageTag: a540ebe2-3887-5f62-ac94-e7d724f908ce
+
+	column last_purchase
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: last_purchase
+		lineageTag: 39d378b1-f7ea-5af1-bf05-332844dd3b77
+
+	column frequency
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: frequency
+		lineageTag: 671fd4c1-ffa2-593d-83b5-ed88804fac93
+
+	column monetary
+		dataType: double
+		summarizeBy: none
+		sourceColumn: monetary
+		lineageTag: d46c1386-ab29-5ba9-8021-ed7db6d995fe
+
+	column r_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: r_score
+		lineageTag: 17d2ce4b-b6a0-5934-ad01-9e90733b7f0f
+
+	column f_bucket
+		dataType: string
+		summarizeBy: none
+		sourceColumn: f_bucket
+		lineageTag: 4aaafa2d-3146-5ee1-8109-91903c2d5649
+
+	column m_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: m_score
+		lineageTag: 4baab14b-41b8-555d-a86c-885d395bab64
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+		lineageTag: a4e7c560-bf96-5032-87ba-a99f2da4a17b
+
+	partition rfm_customer = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "rfm_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"customer_unique_id", type text}, {"last_purchase", type datetime}, {"frequency", Int64.Type}, {"monetary", type number}, {"r_score", Int64.Type}, {"f_bucket", type text}, {"m_score", Int64.Type}, {"segment", type text}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

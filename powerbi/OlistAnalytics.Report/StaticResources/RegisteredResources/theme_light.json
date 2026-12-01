@@ -1,0 +1,21 @@
+{
+  "name": "Olist Light",
+  "dataColors": [
+    "#3B6FB6",
+    "#E69F00",
+    "#7B5EA7",
+    "#6B7280",
+    "#8C564B",
+    "#D6629B",
+    "#17A2B8",
+    "#B59B2E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#3B6FB6",
+  "good": "#2E8B57",
+  "bad": "#C0392B",
+  "neutral": "#6B7280",
+  "maximum": "#3B6FB6",
+  "minimum": "#DCE6F5"
+}

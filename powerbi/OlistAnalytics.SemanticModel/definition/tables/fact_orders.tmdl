@@ -1,0 +1,150 @@
+table fact_orders
+	lineageTag: ec3b610a-7dc1-5aed-b2a3-6ba8e4a00f56
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: order_id
+		lineageTag: b5d9e2a7-2efa-59c4-896c-3ee71aecb4d7
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_id
+		lineageTag: 0a2fd141-b6e5-53a2-baec-534cf4e71972
+
+	column order_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+		lineageTag: c0dbd025-ccb5-5e1e-99c9-77ba11b5ba8b
+
+	column purchase_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: purchase_ts
+		lineageTag: 0b3c441d-2746-51bf-b18b-847dcee431dd
+
+	column approved_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: approved_ts
+		lineageTag: 8e88bb47-14d6-5ed9-b0ca-85dc379397bd
+
+	column carrier_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: carrier_ts
+		lineageTag: 90bcf766-b62c-59d3-bcb4-34031783aa1b
+
+	column delivered_customer_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: delivered_customer_ts
+		lineageTag: 773b39d8-f448-5ce7-b0ad-81e78ed54fb2
+
+	column estimated_delivery_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: estimated_delivery_ts
+		lineageTag: f32c4f41-166c-5cbf-9af9-34029740ceb0
+
+	column purchase_date_key
+		dataType: int64
+		summarizeBy: none
+		isHidden
+		sourceColumn: purchase_date_key
+		lineageTag: f08b58bb-1e50-5584-b60c-dc3dc797ec0d
+
+	column delivered_date_key
+		dataType: int64
+		summarizeBy: none
+		isHidden
+		sourceColumn: delivered_date_key
+		lineageTag: a36ca9cf-656f-57b6-9f88-5ecc8a055061
+
+	column estimated_date_key
+		dataType: int64
+		summarizeBy: none
+		isHidden
+		sourceColumn: estimated_date_key
+		lineageTag: 9c524d33-d895-5fd0-a027-aacec274776e
+
+	column item_count
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: item_count
+		lineageTag: 017f3873-8ec0-5afa-8d6d-30a80ff4cae2
+
+	column items_price
+		dataType: double
+		summarizeBy: none
+		sourceColumn: items_price
+		lineageTag: 4ee5a991-d770-591c-bf02-6c662a1b361e
+
+	column freight_total
+		dataType: double
+		summarizeBy: none
+		sourceColumn: freight_total
+		lineageTag: c4b7df30-82ff-55ee-9aaf-7b52ccf1692a
+
+	column payment_total
+		dataType: double
+		summarizeBy: none
+		sourceColumn: payment_total
+		lineageTag: ddde2eff-0054-5b75-a0cd-3ace9252028b
+
+	column payment_rows
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: payment_rows
+		lineageTag: 20aebc40-d137-59b6-b011-52308d81ad72
+
+	column payment_variance
+		dataType: double
+		summarizeBy: none
+		sourceColumn: payment_variance
+		lineageTag: 47aa4b29-18b9-5b65-8c0f-438d8a7b37be
+
+	column is_delivered
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_delivered
+		lineageTag: a8c996f3-2ae7-57d5-a625-177c0cb2e756
+
+	column delivery_days
+		dataType: double
+		summarizeBy: none
+		sourceColumn: delivery_days
+		lineageTag: b945317d-6680-595e-ba52-1af82635aecb
+
+	column days_vs_estimate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: days_vs_estimate
+		lineageTag: afa75329-efd0-5499-b95a-d307808be09b
+
+	column is_late
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_late
+		lineageTag: c40abc75-0e1c-58f6-b157-4c46436fcdaf
+
+	column 'Delivery Days Bin' =
+			IF ( NOT ISBLANK ( fact_orders[delivery_days] ) && fact_orders[delivery_days] < 60, FLOOR ( fact_orders[delivery_days], 2 ) )
+		summarizeBy: none
+		lineageTag: 33c234d0-09bf-5600-911f-e4bb5e8d8865
+
+	partition fact_orders = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "fact_orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"customer_id", type text}, {"order_status", type text}, {"purchase_ts", type datetime}, {"approved_ts", type datetime}, {"carrier_ts", type datetime}, {"delivered_customer_ts", type datetime}, {"estimated_delivery_ts", type datetime}, {"purchase_date_key", Int64.Type}, {"delivered_date_key", Int64.Type}, {"estimated_date_key", Int64.Type}, {"item_count", Int64.Type}, {"items_price", type number}, {"freight_total", type number}, {"payment_total", type number}, {"payment_rows", Int64.Type}, {"payment_variance", type number}, {"is_delivered", type logical}, {"delivery_days", type number}, {"days_vs_estimate", type number}, {"is_late", type logical}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

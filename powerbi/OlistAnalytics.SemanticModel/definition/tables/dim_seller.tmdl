@@ -1,0 +1,52 @@
+table dim_seller
+	lineageTag: 9324033b-440f-52c3-81c0-5ab983379d31
+
+	column seller_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_id
+		lineageTag: bd2b9414-1125-5a01-9643-0a627e6b90ab
+
+	column seller_zip_code_prefix
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: seller_zip_code_prefix
+		lineageTag: 64d71a42-83dd-5c12-9fbd-ef35f70cafa7
+
+	column seller_city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_city
+		lineageTag: e366606d-e11b-5928-b3b3-3023a5f81129
+
+	column seller_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_state
+		lineageTag: 698ac61a-19cc-5e0f-b633-acf010286e2c
+
+	column 'Seller Revenue' =
+			ROUND ( CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[order_status] = "delivered" ), 2 )
+		summarizeBy: none
+		lineageTag: ced77144-b0d5-5f8f-8700-06119df4b72a
+
+	column 'Revenue Rank' =
+			VAR r  = dim_seller[Seller Revenue]
+			VAR sid = dim_seller[seller_id]
+			RETURN COUNTROWS ( FILTER ( dim_seller, dim_seller[Seller Revenue] > r
+			                            || ( dim_seller[Seller Revenue] = r && dim_seller[seller_id] < sid ) ) ) + 1
+		summarizeBy: none
+		lineageTag: 7824bdd6-c109-5c19-8fe9-4699aaeed73a
+
+	partition dim_seller = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "dim_seller.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"seller_id", type text}, {"seller_zip_code_prefix", type text}, {"seller_city", type text}, {"seller_state", type text}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

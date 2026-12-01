@@ -1,0 +1,46 @@
+table check_expected
+	lineageTag: 76450119-4d10-5c44-ab6e-757735b55e1f
+
+	column check_id
+		dataType: int64
+		summarizeBy: none
+		isHidden
+		sourceColumn: check_id
+		lineageTag: fead2db5-2da5-5599-992e-54168f5c891f
+
+	column measure
+		dataType: string
+		summarizeBy: none
+		sourceColumn: measure
+		lineageTag: 5eebd29a-959e-5ab3-afa0-c3dd22510950
+
+	column filter_context
+		dataType: string
+		summarizeBy: none
+		sourceColumn: filter_context
+		lineageTag: f0275216-fe9f-5901-a3f4-c0fa02fb066c
+
+	column expected_value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expected_value
+		lineageTag: 4ae65c32-992e-51b2-9059-bba0a0d6bcbf
+
+	column tolerance
+		dataType: double
+		summarizeBy: none
+		isHidden
+		sourceColumn: tolerance
+		lineageTag: 67fc5e5d-e148-5645-8053-b304ffe7b312
+
+	partition check_expected = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "check_expected.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"check_id", Int64.Type}, {"measure", type text}, {"filter_context", type text}, {"expected_value", type number}, {"tolerance", type number}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table
