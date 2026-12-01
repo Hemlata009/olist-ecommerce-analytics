@@ -1,6 +1,6 @@
 {
   "engine": "Power BI Desktop local Analysis Services via ADOMD.NET",
-  "refreshed": true,
+  "refreshed": false,
   "row_counts": {
     "fact_orders": 99441,
     "fact_order_items": 112650,

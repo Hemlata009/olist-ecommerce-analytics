@@ -417,7 +417,12 @@ def page_cx():
     p.add("rfmSize", "clusteredBarChart", (980, ROW2[0], 280, ROW2[1]), {"Category": [C("rfm_customer", "segment")], "Y": [M("K16 Segment Customers")]},
           "RFM segment sizes (all customers, ignores slicers)", sort=(M("K16 Segment Customers"), "Descending"))
     p.add("rfmHeat", "pivotTable", (20, ROW3[0], 300, ROW3[1]), {"Rows": [C("rfm_customer", "r_score")], "Columns": [C("rfm_customer", "f_bucket")], "Values": [M("K16 Segment Customers")]},
-          "Recency (rows) vs frequency (columns): customers, ignores slicers", sort=(C("rfm_customer", "r_score"), "Descending"))
+          "Recency (rows) vs frequency (columns): customers, ignores slicers", sort=(C("rfm_customer", "r_score"), "Descending"),
+          objects={"values": [{"properties": {"backColor": {"solid": {"color": {"expr": {"FillRule": {
+              "Input": M("K16 Segment Customers"),
+              "FillRule": {"linearGradient2": {"min": {"color": {"Literal": {"Value": "'#FFFFFF'"}}}, "max": {"color": {"Literal": {"Value": "'#3B6FB6'"}}},
+                                               "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}},
+              "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": "_Measures.K16 Segment Customers"}}]})
     p.add("newRepeat", "columnChart", (340, ROW3[0], 300, ROW3[1]), {"Category": [C("new_vs_repeat", "year_month")], "Y": [M("New Customer Orders"), M("Repeat Customer Orders")]},
           "New vs repeat customer orders by month (static, ignores slicers)")
     p.add("delayScore", "clusteredColumnChart", (660, ROW3[0], 300, ROW3[1]), {"Category": [C("fact_reviews", "review_score")], "Y": [M("Avg Days vs Estimate by Score")]},
