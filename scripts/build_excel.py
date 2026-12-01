@@ -59,8 +59,11 @@ def F(ws, cell, formula, fmt=None):
 readme = wb.add_worksheet("README")
 kpi = wb.add_worksheet("KPI"); mon = wb.add_worksheet("Monthly"); sta = wb.add_worksheet("State"); cat = wb.add_worksheet("Category")
 lk = wb.add_worksheet("Lookup_Check"); dc = wb.add_worksheet("Data_Checks")
-put_sheet("Orders", fo[["order_id", "order_status", "year_month", "customer_state", "item_count", "items_price", "payment_variance", "delivery_days", "days_vs_estimate"]],
+orders_ws = put_sheet("Orders", fo[["order_id", "order_status", "year_month", "customer_state", "item_count", "items_price", "payment_variance", "delivery_days", "days_vs_estimate"]],
           ["order_id", "order_status", "year_month", "customer_state", "item_count", "items_price", "payment_variance", "delivery_days", "days_vs_estimate"])
+orders_ws.write_string(0, 9, "is_late", hdr)
+for r in range(2, lo + 1):  # helper for the late-rate pivot: blank when the order has no delivery date
+    orders_ws.write_formula(r - 1, 9, '=IF(I%d="","",--(I%d>0))' % (r, r), None, "")
 put_sheet("Items", it[["order_id", "order_status", "seller_id", "product_category_english", "price"]], ["order_id", "order_status", "seller_id", "product_category_english", "price"])
 put_sheet("Reviews", rv, ["order_id", "review_score"])
 O = lambda c: rg("Orders", c, 2, lo)
@@ -77,7 +80,7 @@ for i, line in enumerate([
     "Data_Checks: row counts, duplicates, nulls, R2 revenue-inflation check, payment variance count.",
     "Status cells read OK when the difference is inside the tolerance (counts exact, money 0.01, ratios 1e-6).",
     "K15 (repeat rate) and K16 (RFM) are not recomputed here: they need customer_unique_id grouping, which is not practical with COUNTIFS on 99k rows. They are covered by the SQL and DAX reconciliation.",
-    "Pivots: see excel/pivot_and_power_query_guide.md (owner step)."]):
+    "Pivots: sheets P1_* to P6_* are built in Microsoft Excel by scripts/excel_pivots.py; Pivot_Checks compares each pivot with the KPI sheet and the saved results."]):
     readme.write(i, 0, line, wrap)
 
 kpi.write_row(0, 0, ["KPI", "Name", "Excel", "Python", "Difference", "Tolerance", "Status"], hdr)

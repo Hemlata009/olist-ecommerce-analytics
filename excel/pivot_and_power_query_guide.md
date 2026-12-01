@@ -1,4 +1,6 @@
-# Excel: pivots and Power Query guide (owner steps)
+# Excel: pivots and Power Query guide
+
+**Pivots are now scripted (2026-12-01):** on Windows with Microsoft Excel, run `python scripts/build_excel.py` then `python scripts/excel_pivots.py`. It builds sheets P1 to P6 exactly as in the table below, a live `Pivot_Checks` sheet (GETPIVOTDATA vs the KPI sheet and saved results), recalculates in Excel and writes `reports/results/excel_verification.json`. The table stays as the specification.
 
 The workbook `olist_validation_kpi.xlsx` already holds live KPI, validation and XLOOKUP sheets (verified by `scripts/verify_excel.py`). The pivots below are for exploration and are not scripted; build them from the `Orders`, `Items` and `Reviews` sheets, then compare totals with the `KPI` sheet.
 
@@ -26,4 +28,4 @@ Rules: never add a text-heavy column to the Values area, refresh after any sheet
 
 ## What was not verified
 
-Pivot tables were not created or checked by the build (they need Excel UI clicks). The workbook formulas were verified by a full LibreOffice recalculation, not by Microsoft Excel itself.
+Pivots and all workbook formulas are verified by a full recalculation in Microsoft Excel 16 (`scripts/excel_pivots.py`: 211 status cells, 0 not OK). Power Query steps above are still a manual guide.

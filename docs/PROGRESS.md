@@ -21,7 +21,6 @@ Nothing blocks the build. The owner-only steps below remain.
 | Step | Where |
 |---|---|
 | Build the Power BI report (3 pages and the check page) and compare the check page with the expected values | powerbi/build_guide.md, powerbi/check_page_expected_values.csv |
-| Build the Excel pivots | excel/pivot_and_power_query_guide.md |
 | `decigraph confirm` on the agent-accepted and proposed decisions | `decigraph list` |
 
 ## Not verified
@@ -29,6 +28,11 @@ Nothing blocks the build. The owner-only steps below remain.
 | Item | Why |
 |---|---|
 | DAX inside Power BI Desktop | Desktop is Windows-only; DAX logic is verified through scripts/dax_replica.py, not by the DAX engine |
-| Excel formulas in Microsoft Excel | Verified with a LibreOffice full recalculation only |
 | PBIP / TMDL | Not generated: cannot be opened or validated on macOS (see powerbi/model_and_relationships.md) |
-| Excel pivots | Need UI clicks |
+
+## 2026-12-01 Windows follow-up
+
+| Item | Status | Gate |
+|---|---|---|
+| Excel pivots P1-P6 + Pivot_Checks, verified in Microsoft Excel | done | `python scripts/excel_pivots.py`: 211 status cells, 0 not OK |
+| Power BI PBIP report | next | |

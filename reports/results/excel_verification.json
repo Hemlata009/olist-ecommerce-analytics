@@ -1,13 +1,14 @@
 {
-  "status_cells": 51,
+  "status_cells": 211,
   "not_ok": 0,
+  "pivot_checks": 160,
   "max_abs_diff": {
-    "Monthly K1": 0,
-    "Monthly K4": 0,
-    "State": 0,
-    "Category": 0,
-    "KPI": 0
+    "Monthly": 2.8405338525772095e-08,
+    "State": 5.229150445984487e-14,
+    "Category": 4.135580766728708e-15,
+    "KPI": 1.1702999472618103e-05
   },
   "bad": [],
-  "engine": "LibreOffice headless full recalculation (OOXMLRecalcMode=0)"
+  "engine": "Microsoft Excel 16 via COM, CalculateFullRebuild",
+  "seconds": 9.3
 }
